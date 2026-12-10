@@ -1,0 +1,44 @@
+<h1>Mes rendez-vous</h1>
+<p class="sub">Réservez un créneau à l'avance ou consultez vos rendez-vous.</p>
+
+<div class="card">
+  <h3>Nouveau rendez-vous</h3>
+  <div class="form">
+    <label>Procédure
+      <select (change)="setProcedure($event)">
+        @for (p of procedures; track p) {
+        <option [value]="p">{{ p }}</option>
+        }
+      </select>
+    </label>
+    <label>Date
+      <input type="date" [value]="date()" (input)="setDate($event)" />
+    </label>
+  </div>
+
+  <small>Créneaux disponibles</small>
+  <div class="creneaux">
+    @for (c of creneaux; track c) {
+    <button class="slot" [class.sel]="heure() === c" (click)="choisirHeure(c)">{{ c }}</button>
+    }
+  </div>
+
+  <button class="btn" (click)="reserver()">Réserver</button>
+  @if (message()) { <span class="msg">{{ message() }}</span> }
+</div>
+
+<div class="card">
+  <h3>Liste de mes rendez-vous</h3>
+  <table>
+    <thead><tr><th>Procédure</th><th>Date</th><th>Heure</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    @for (r of rdvs(); track r.id) {
+    <tr>
+      <td><b>{{ r.procedure }}</b></td><td>{{ r.date }}</td><td>{{ r.heure }}</td>
+      <td><span class="st" [class.fini]="r.statut === 'Terminé'" [class.ann]="r.statut === 'Annulé'">{{ r.statut }}</span></td>
+      <td>@if (r.statut === 'Confirmé') { <button class="mini" (click)="annuler(r.id)">Annuler</button> }</td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>

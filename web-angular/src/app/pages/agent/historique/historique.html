@@ -1,0 +1,19 @@
+<h1>Historique</h1>
+<p class="sub">Tickets traités aujourd'hui à votre guichet.</p>
+
+<div class="card">
+  <input class="search" type="text" placeholder="Rechercher un ticket ou une procédure..." (input)="setRecherche($event)" />
+  <table>
+    <thead><tr><th>Ticket</th><th>Procédure</th><th>Heure</th><th>Durée</th><th>Résultat</th></tr></thead>
+    <tbody>
+    @for (t of filtres(); track t.numero) {
+    <tr>
+      <td><b>{{ t.numero }}</b></td><td>{{ t.procedure }}</td><td>{{ t.heure }}</td><td>{{ t.duree }}</td>
+      <td><span class="st" [class.tr]="t.resultat === 'Transféré'" [class.abs]="t.resultat === 'Absent'">{{ t.resultat }}</span></td>
+    </tr>
+    } @empty {
+    <tr><td colspan="5" class="vide">Aucun ticket trouvé.</td></tr>
+    }
+    </tbody>
+  </table>
+</div>

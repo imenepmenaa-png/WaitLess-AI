@@ -1,0 +1,21 @@
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <h2>WaitLess <span>AI</span></h2>
+      <small>Service des Mines · Tunisie</small>
+    </div>
+    <nav>
+      <a routerLink="/agent/dashboard" routerLinkActive="active">Tableau de bord</a>
+      <a routerLink="/agent/file" routerLinkActive="active">Ma file d'attente</a>
+      <a routerLink="/agent/tickets" routerLinkActive="active">Tickets en attente</a>
+      <a routerLink="/agent/historique" routerLinkActive="active">Historique</a>
+      <a routerLink="/agent/guichet" routerLinkActive="active">Mon guichet</a>
+      <a routerLink="/agent/profil" routerLinkActive="active">Mon profil</a>
+    </nav>
+    <div class="user">
+      <strong>Agent A</strong>
+      <small>Agent de guichet</small>
+      <button class="logout" (click)="logout()">Se déconnecter</button>
+    </div>  </aside>
+  <main class="content"><router-outlet /></main>
+</div>

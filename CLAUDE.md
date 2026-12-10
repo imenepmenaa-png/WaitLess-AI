@@ -1,0 +1,28 @@
+# WaitLess AI
+
+Gestion de files d'attente administratives. Projet universitaire (ING4 GLOPS).
+Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si nécessaire).
+
+## Architecture
+- `backend/` : Spring Boot 4.2, Java 21 (JAVA_HOME = ~/.jdks/openjdk-25.0.2), package `com.mines.waitless`, MySQL port 3307 base `waitless_ai`, JWT, secrets dans `.env`, API sur 8081.
+- `web-angular/` : Angular 22, **ADMIN et AGENT uniquement** (aucun espace CLIENT sur le web).
+- `mobile-flutter/` : Flutter, **CLIENT uniquement**. Flutter n'est pas encore installé sur ce PC.
+- `ai-service/` : Python (FastAPI + scikit-learn), plus tard.
+- `postman/` : collection de tests API.
+
+## Décisions validées
+- Fonction clé : transfert du client entre guichets (même ticket = même parcours, EtapeParcours + TransfertGuichet). Client transféré prioritaire dans la nouvelle file.
+- Statuts en enum anglais : WAITING, CALLED, IN_PROGRESS, TRANSFERRED, COMPLETED, CANCELLED, MISSED. La base ne contient aucune donnée à conserver.
+- Migrations Flyway. Notifications par polling d'abord, WebSocket plus tard. Flutter en français.
+- Priorité : backend + transfert + connexion Angular/Flutter. L'IA après (temps d'attente d'abord, DocuCheck en dernier), mais garder le modèle prêt pour l'IA.
+
+## Avancement
+- Phase 1 (audit) : faite.
+- Phase 2 (architecture unifiée) : faite sans Flutter (backend et Angular démarrent). Prochaine : phase 3 (backend).
+
+## Règles
+- Travailler par petites étapes et s'arrêter après chaque étape demandée avec un court rapport.
+- Ne pas modifier les projets originaux (waitless-mines, waitless-flutter).
+- Ne jamais présenter une fonctionnalité simulée comme fonctionnelle ; ne pas masquer les erreurs.
+- Pas de secrets en clair, pas de données personnelles dans les logs.
+- Réponses courtes, en français.

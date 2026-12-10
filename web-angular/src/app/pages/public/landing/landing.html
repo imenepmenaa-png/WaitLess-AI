@@ -1,0 +1,81 @@
+<header class="nav">
+  <b class="logo">WaitLess <span>AI</span></b>
+  <nav>
+    <a href="#probleme">Le service</a>
+    <a href="#fonctionnement">Fonctionnement</a>
+    <a href="#smartvisit">SmartVisit AI</a>
+  </nav>
+  <div>
+    <a routerLink="/connexion" class="btn outline">Connexion</a>
+    <a routerLink="/inscription" class="btn">Créer un compte</a>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <small class="eyebrow">SERVICE DES MINES · TUNIS</small>
+    <h1>Venez au Service des Mines au bon moment.</h1>
+    <p>WaitLess AI suit votre ticket en temps réel et vérifie, guichet par guichet, que votre démarche peut se terminer avant la fermeture.</p>
+    <a routerLink="/inscription" class="btn big">Prendre un ticket</a>
+    <a href="#fonctionnement" class="btn big outline">Voir le fonctionnement</a>
+    <small class="note">Projet universitaire : les données affichées sont simulées.</small>
+  </div>
+
+  <div class="ticket-card">
+    <div class="top"><small>Ticket · Carte grise</small><span class="tag">Exemple</span></div>
+    <div class="num-row">
+      <div class="num">A237</div>
+      <div><b>3</b><small>devant vous</small></div>
+      <div><b>≈ 11 min</b><small>d'attente</small></div>
+    </div>
+    <div class="st"><b>1. Administration</b><small>08h00 – 14h00</small><em>En cours</em></div>
+    <div class="st"><b>2. Validation</b><small>08h00 – 13h30</small><em>À venir</em></div>
+    <div class="st"><b>3. Caisse</b><small>08h00 – 12h00</small><em>À venir</em></div>
+    <div class="ok"><b>Visite possible.</b> La caisse ferme à 12h00 ; fin estimée à 10h45.</div>
+  </div>
+</section>
+
+<section id="probleme" class="light two">
+  <div>
+    <small class="eyebrow blue">LE PROBLÈME</small>
+    <h2>« Il y a 5 personnes devant vous » ne suffit pas.</h2>
+    <p>Une démarche passe souvent par plusieurs guichets, et chacun a ses propres horaires. La démarche est ouverte jusqu'à 14h00, mais la caisse ferme à 12h00.</p>
+    <p>À 11h30, le citoyen risque de se déplacer pour rien. WaitLess AI compare l'heure de fin estimée à l'heure de fermeture de chaque guichet nécessaire.</p>
+  </div>
+  <div class="card">
+    <small>Exemple d'horaires (fictifs) · Fermeture</small>
+    @for (h of horaires; track h.nom) {
+    <div class="row"><span>{{ h.nom }}</span><b [class.lim]="h.limitant">{{ h.fermeture }}</b></div>
+    }
+    <div class="warn">La caisse est le guichet limitant : c'est lui qui décide si vous pouvez venir.</div>
+  </div>
+</section>
+
+<section id="fonctionnement" class="light">
+  <small class="eyebrow blue">FONCTIONNEMENT</small>
+  <h2>De la démarche au guichet, en quatre étapes.</h2>
+  <div class="steps">
+    @for (e of etapes; track e.n) {
+    <div class="card"><span class="n">{{ e.n }}</span><h4>{{ e.titre }}</h4><p>{{ e.texte }}</p></div>
+    }
+  </div>
+</section>
+
+<section id="smartvisit" class="blue two">
+  <div>
+    <small class="eyebrow">SMARTVISIT AI</small>
+    <h2>« Dois-je venir maintenant ? »</h2>
+    <p>Pour chaque étape restante, le système estime l'heure de fin (heure actuelle + attente + durée) et la compare à la fermeture du guichet.</p>
+    <p>C'est une recommandation fondée sur les données disponibles, pas une certitude.</p>
+  </div>
+  <div class="cases">
+    <div class="case g"><b>Visite possible</b>Tous les guichets nécessaires sont ouverts et le délai est suffisant.</div>
+    <div class="case o"><b>Attention, risque</b>Un guichet ferme bientôt. Ex. : la caisse ferme à 12h00 et l'attente est de 35 min.</div>
+    <div class="case r"><b>Visite non recommandée</b>Un guichet nécessaire est fermé. Prochain créneau conseillé : demain matin.</div>
+  </div>
+</section>
+
+<footer>
+  <b>WaitLess <span>AI</span></b>
+  <small>Projet universitaire · TEK-UP · ING4 GLOPS · 2026-2027 · Données de démonstration</small>
+</footer>

@@ -1,0 +1,16 @@
+<div class="page">
+  <div class="box">
+    <h2>WaitLess <span>AI</span></h2>
+    <h3>Connexion</h3>
+
+    <label>Email</label>
+    <input #email type="email" placeholder="ahmed@gmail.com" />
+
+    <label>Mot de passe</label>
+    <input #mdp type="password" placeholder="••••••••" />
+
+    <button (click)="seConnecter(email.value)">Se connecter</button>
+    <p>Pas de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+    <a routerLink="/" class="back">← Retour à l'accueil</a>
+  </div>
+</div>

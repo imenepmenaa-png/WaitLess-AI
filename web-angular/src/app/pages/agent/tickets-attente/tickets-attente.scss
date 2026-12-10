@@ -1,0 +1,10 @@
+h1 { margin: 0 0 4px; } .sub { color: #64748b; margin: 0 0 18px; }
+.card { background: #fff; border-radius: 14px; padding: 18px; box-shadow: 0 2px 10px rgba(15,27,61,.06); }
+.info { background: #dcf3e4; color: #14532d; padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 14px; }
+table { width: 100%; border-collapse: collapse;
+  th { text-align: left; color: #64748b; font-weight: 500; padding: 8px 6px; font-size: 13px; }
+  td { padding: 12px 6px; border-top: 1px solid #eef1f7; font-size: 14px; } }
+.st { background: #eef1f7; color: #475569; padding: 3px 10px; border-radius: 6px; font-size: 12px;
+  &.next { background: #dbe7fb; color: #1d4ed8; }
+  &.hold { background: #fdebd0; color: #b45309; } }
+.mini { background: #fff; border: 1px solid #cbd5e1; padding: 6px 12px; border-radius: 8px; cursor: pointer; }

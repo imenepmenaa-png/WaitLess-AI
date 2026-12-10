@@ -1,0 +1,26 @@
+<h1>Paramètres</h1>
+
+<div class="card">
+  <h3>SmartVisit AI</h3>
+  <label>Minutes d'attente par personne
+    <input type="number" min="1" [value]="minParPersonne()" (input)="setMin($event)" />
+  </label>
+  <label>Seuil « risque » (minutes de marge)
+    <input type="number" min="0" [value]="seuilRisque()" (input)="setSeuil($event)" />
+  </label>
+
+  <h3>Notifications</h3>
+  <label class="check">
+    <input type="checkbox" [checked]="notifTour()" (change)="toggleTour()" />
+    Prévenir le client quand son tour approche
+  </label>
+  <label class="check">
+    <input type="checkbox" [checked]="notifRdv()" (change)="toggleRdv()" />
+    Envoyer un rappel de rendez-vous
+  </label>
+
+  <div>
+    <button class="btn" (click)="enregistrer()">Enregistrer</button>
+    @if (message()) { <span class="msg">{{ message() }}</span> }
+  </div>
+</div>

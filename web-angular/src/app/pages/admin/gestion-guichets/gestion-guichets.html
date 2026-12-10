@@ -1,0 +1,45 @@
+<h1>Gestion des guichets</h1>
+<p class="sub">Chaque guichet appartient à un service et a ses propres horaires de fermeture.</p>
+
+<div class="card">
+  <h3>Nouveau guichet</h3>
+  <div class="form">
+    <label>Nom
+      <input #nom type="text" placeholder="Guichet 5" />
+    </label>
+    <label>Service
+      <select #service>
+        @for (s of services; track s) {
+        <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </label>
+    <label>Ouverture
+      <input #ouverture type="text" placeholder="08h00" />
+    </label>
+    <label>Fermeture
+      <input #fermeture type="text" placeholder="14h00" />
+    </label>
+    <button class="btn" (click)="ajouter(nom.value, service.value, ouverture.value, fermeture.value); nom.value = ''; ouverture.value = ''; fermeture.value = ''">Ajouter</button>
+  </div>
+  @if (message()) { <small class="msg">{{ message() }}</small> }
+</div>
+
+<div class="card">
+  <h3>Liste des guichets ({{ guichets().length }})</h3>
+  <table>
+    <thead><tr><th>Guichet</th><th>Service</th><th>Horaires</th><th>État</th><th></th></tr></thead>
+    <tbody>
+    @for (g of guichets(); track g.id) {
+    <tr>
+      <td><b>{{ g.nom }}</b></td><td>{{ g.service }}</td><td>{{ g.ouverture }} – {{ g.fermeture }}</td>
+      <td><span class="st" [class.off]="!g.ouvert">{{ g.ouvert ? 'Ouvert' : 'Fermé' }}</span></td>
+      <td class="actions">
+        <button class="mini" (click)="basculer(g.id)">{{ g.ouvert ? 'Fermer' : 'Ouvrir' }}</button>
+        <button class="mini danger" (click)="supprimer(g.id)">Supprimer</button>
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>

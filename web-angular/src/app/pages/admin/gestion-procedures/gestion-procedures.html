@@ -1,0 +1,36 @@
+<h1>Gestion des procédures</h1>
+<p class="sub">Une procédure passe par plusieurs étapes (guichets), dans l'ordre.</p>
+
+<div class="card">
+  <h3>Nouvelle procédure</h3>
+  <div class="form">
+    <label>Nom
+      <input #nom type="text" placeholder="Duplicata carte grise" />
+    </label>
+    <label>Étapes (séparées par des virgules)
+      <input #etapes type="text" placeholder="Administration, Validation, Caisse" />
+    </label>
+    <label>Documents à fournir
+      <input #documents type="text" placeholder="CIN, justificatif" />
+    </label>
+    <button class="btn" (click)="ajouter(nom.value, etapes.value, documents.value); nom.value = ''; etapes.value = ''; documents.value = ''">Ajouter</button>
+  </div>
+  @if (message()) { <small class="msg">{{ message() }}</small> }
+</div>
+
+<div class="liste">
+  @for (p of procedures(); track p.id) {
+  <div class="card">
+    <div class="top">
+      <h3>{{ p.nom }}</h3>
+      <button class="mini danger" (click)="supprimer(p.id)">Supprimer</button>
+    </div>
+    <div class="etapes">
+      @for (e of p.etapes; track $index) {
+      <span class="step"><b>{{ $index + 1 }}</b> {{ e }}</span>
+      }
+    </div>
+    <small>Documents : {{ p.documents || 'non précisés' }}</small>
+  </div>
+  }
+</div>

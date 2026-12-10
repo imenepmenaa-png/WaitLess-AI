@@ -1,0 +1,22 @@
+<h1>Mon guichet</h1>
+
+<div class="card">
+  <div class="top">
+    <div>
+      <h2>{{ guichet.nom }} · {{ guichet.service }}</h2>
+      <small>Horaires : {{ guichet.ouverture }} – {{ guichet.fermeture }}</small>
+    </div>
+    <span class="badge" [class.ferme]="!ouvert()">{{ ouvert() ? 'Ouvert' : 'En pause' }}</span>
+  </div>
+
+  <h3>Procédures traitées</h3>
+  <ul>
+    @for (p of guichet.procedures; track p) {
+    <li>{{ p }}</li>
+    }
+  </ul>
+
+  <button class="btn" [class.outline]="!ouvert()" (click)="basculer()">
+    {{ ouvert() ? 'Mettre le guichet en pause' : 'Reprendre le guichet' }}
+  </button>
+</div>

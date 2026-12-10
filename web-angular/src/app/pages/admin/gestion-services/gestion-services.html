@@ -1,0 +1,30 @@
+<h1>Gestion des services</h1>
+<p class="sub">Les étapes d'une procédure (Administration, Validation, Caisse...) <span class="tag">Données fictives</span></p>
+
+<div class="card form">
+  <label>Nom<input #nom type="text" placeholder="Ex : Contrôle" /></label>
+  <label>Description<input #desc type="text" placeholder="Ex : Contrôle technique" /></label>
+  <label>Durée moyenne (min)<input #duree type="number" min="1" value="10" /></label>
+  <button class="btn" (click)="ajouter(nom, desc, duree)">Ajouter</button>
+</div>
+@if (message()) { <p class="msg">{{ message() }}</p> }
+
+<div class="card">
+  <table>
+    <thead><tr><th>Service</th><th>Description</th><th>Durée moyenne</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    @for (s of services(); track s.id) {
+    <tr>
+      <td><b>{{ s.nom }}</b></td><td>{{ s.description }}</td><td>{{ s.duree }} min</td>
+      <td><span class="st" [class.off]="!s.actif">{{ s.actif ? 'Actif' : 'Désactivé' }}</span></td>
+      <td class="actions">
+        <button class="mini" (click)="basculer(s.id)">{{ s.actif ? 'Désactiver' : 'Activer' }}</button>
+        <button class="mini danger" (click)="supprimer(s.id)">Supprimer</button>
+      </td>
+    </tr>
+    } @empty {
+    <tr><td colspan="5" class="vide">Aucun service.</td></tr>
+    }
+    </tbody>
+  </table>
+</div>

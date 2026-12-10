@@ -1,0 +1,46 @@
+<h1>Statistiques &amp; IA</h1>
+<p class="sub">Indicateurs de la semaine et prévisions d'affluence <span class="tag">Données fictives</span></p>
+
+<div class="kpis">
+  @for (k of kpis; track k.label) {
+  <div class="card kpi">
+    <div class="dot" [style.background]="k.color"></div>
+    <div><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div>
+  </div>
+  }
+</div>
+
+<div class="row">
+  <div class="card">
+    <h3>Tickets par jour</h3>
+    <div class="bars">
+      @for (s of semaine; track s.jour) {
+      <div class="bar-col">
+        <small>{{ s.v }}</small>
+        <div class="bar" [style.height.px]="(s.v / max) * 150"></div>
+        <small>{{ s.jour }}</small>
+      </div>
+      }
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Prévision d'affluence (IA)</h3>
+    @for (p of prevision; track p.h) {
+    <div class="prev">
+      <span>{{ p.h }}</span>
+      <div class="track"><div class="fill" [style.width.%]="p.pct"></div></div>
+      <b>{{ p.niveau }}</b>
+    </div>
+    }
+  </div>
+</div>
+
+<div class="card">
+  <h3>Recommandations</h3>
+  <ul>
+    @for (r of recommandations; track r) {
+    <li>{{ r }}</li>
+    }
+  </ul>
+</div>

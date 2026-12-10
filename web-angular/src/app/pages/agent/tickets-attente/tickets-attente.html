@@ -1,0 +1,19 @@
+<h1>Tickets en attente</h1>
+<p class="sub">Tous les tickets de votre guichet qui n'ont pas encore été traités.</p>
+
+@if (message()) { <div class="info">{{ message() }}</div> }
+
+<div class="card">
+  <table>
+    <thead><tr><th>Ticket</th><th>Procédure</th><th>Arrivée</th><th>Attente</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    @for (t of tickets(); track t.numero) {
+    <tr>
+      <td><b>{{ t.numero }}</b></td><td>{{ t.procedure }}</td><td>{{ t.arrivee }}</td><td>{{ t.attente }}</td>
+      <td><span class="st" [class.next]="t.statut === 'Prochain'" [class.hold]="t.statut === 'Mis en attente'">{{ t.statut }}</span></td>
+      <td>@if (t.statut === 'Mis en attente') { <button class="mini" (click)="reprendre(t.numero)">Reprendre</button> }</td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>

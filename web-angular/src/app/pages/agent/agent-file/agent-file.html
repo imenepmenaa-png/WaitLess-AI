@@ -1,0 +1,46 @@
+<div class="card head">
+  <div>
+    <h1>Guichet 2 · Administration</h1>
+    <p>Ouvert jusqu'à 14h00 · <b>{{ file.length }}</b> tickets dans votre file</p>
+  </div>
+  <span class="tag">Données fictives</span>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="top"><h3>Traitement en cours</h3><span class="badge">En cours</span></div>
+    <div class="cur">
+      <div class="ticket">{{ courant.numero }}</div>
+      <div><small>Arrivé à {{ courant.arrivee }}</small><small>Priorité : normale</small></div>
+    </div>
+    <div class="infos">
+      <div><small>Procédure</small><b>{{ courant.procedure }}</b></div>
+      <div><small>Étape</small><b>{{ courant.etape }}</b></div>
+    </div>
+    <div class="actions">
+      <button class="btn green">Terminer le traitement</button>
+      <button class="btn outline">Mettre en attente</button>
+    </div>
+    <small class="lbl">Transférer à l'étape suivante</small>
+    <button class="btn outline blue">Vers Guichet 3 · Validation</button>
+  </div>
+
+  <div class="card">
+    <div class="top">
+      <h3>File d'attente</h3>
+      <button class="btn" (click)="appelerProchain()">Appeler le prochain{{ file.length ? ' · ' + file[0].numero : '' }}</button>
+    </div>
+    <table>
+      <thead><tr><th>Ticket</th><th>Procédure</th><th>Arrivée</th><th>Attente</th><th>Statut</th></tr></thead>
+      <tbody>
+      @for (t of file; track t.numero) {
+      <tr>
+        <td><b>{{ t.numero }}</b></td><td>{{ t.procedure }}</td><td>{{ t.arrivee }}</td><td>{{ t.attente }}</td>
+        <td><span class="st" [class.next]="t.statut === 'Prochain'" [class.hold]="t.statut === 'Mis en attente'">{{ t.statut }}</span></td>
+      </tr>
+      }
+      </tbody>
+    </table>
+    <small>Vous ne voyez que les tickets du guichet auquel vous êtes affecté.</small>
+  </div>
+</div>

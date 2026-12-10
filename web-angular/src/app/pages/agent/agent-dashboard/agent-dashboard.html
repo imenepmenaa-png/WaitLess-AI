@@ -1,0 +1,44 @@
+<div class="card welcome">
+  <div>
+    <h1>Bonjour Agent A,</h1>
+    <p>Guichet 2 · Administration · Ouvert jusqu'à 14h00</p>
+  </div>
+  <span class="tag">Données fictives</span>
+</div>
+
+<div class="kpis">
+  @for (k of kpis; track k.label) {
+  <div class="card kpi">
+    <div class="dot" [style.background]="k.color"></div>
+    <div>
+      <strong>{{ k.value }}</strong>
+      <span>{{ k.label }}</span>
+    </div>
+  </div>
+  }
+</div>
+
+<div class="row">
+  <div class="card">
+    <h3>Prochains tickets</h3>
+    @for (t of prochains; track t.numero) {
+    <div class="line">
+      <b>{{ t.numero }}</b>
+      <span>{{ t.procedure }}</span>
+      <small>{{ t.attente }}</small>
+    </div>
+    }
+    <a routerLink="/agent/file" class="btn">Ouvrir ma file d'attente</a>
+  </div>
+
+  <div class="card">
+    <h3>Activités récentes</h3>
+    @for (a of activites; track a.texte) {
+    <div class="line">
+      <i [style.background]="a.color"></i>
+      <span>{{ a.texte }}</span>
+      <small>{{ a.temps }}</small>
+    </div>
+    }
+  </div>
+</div>

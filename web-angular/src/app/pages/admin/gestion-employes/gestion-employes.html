@@ -1,0 +1,42 @@
+<h1>Gestion des employés</h1>
+<p class="sub">Créez les comptes des agents de guichet (rôle EMPLOYEE).</p>
+
+<div class="card">
+  <h3>Nouvel employé</h3>
+  <div class="form">
+    <label>Nom complet
+      <input #nom type="text" placeholder="Agent D" />
+    </label>
+    <label>Email
+      <input #email type="email" placeholder="agentd@gmail.com" />
+    </label>
+    <label>Guichet
+      <select #guichet>
+        @for (g of guichets; track g) {
+        <option [value]="g">{{ g }}</option>
+        }
+      </select>
+    </label>
+    <button class="btn" (click)="ajouter(nom.value, email.value, guichet.value); nom.value = ''; email.value = ''">Ajouter</button>
+  </div>
+  @if (message()) { <small class="msg">{{ message() }}</small> }
+</div>
+
+<div class="card">
+  <h3>Liste des employés ({{ employes().length }})</h3>
+  <table>
+    <thead><tr><th>Nom</th><th>Email</th><th>Guichet</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    @for (e of employes(); track e.id) {
+    <tr>
+      <td><b>{{ e.nom }}</b></td><td>{{ e.email }}</td><td>{{ e.guichet }}</td>
+      <td><span class="st" [class.off]="!e.actif">{{ e.actif ? 'Actif' : 'Désactivé' }}</span></td>
+      <td class="actions">
+        <button class="mini" (click)="basculer(e.id)">{{ e.actif ? 'Désactiver' : 'Activer' }}</button>
+        <button class="mini danger" (click)="supprimer(e.id)">Supprimer</button>
+      </td>
+    </tr>
+    }
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,68 @@
+<div class="card welcome">
+  <div>
+    <h1>Bonjour Amira,</h1>
+    <p>Voici l'état de votre démarche au Service des Mines – Tunis.</p>
+  </div>
+  <button class="btn">+ Prendre un ticket</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="head"><h3>Ticket actif · Carte grise</h3><span class="tag">Données fictives</span></div>
+
+    <div class="ticket-row">
+      <div class="ticket">A237</div>
+      <div><strong>3</strong><small>personnes devant vous</small></div>
+      <div><strong>≈ 11 min</strong><small>attente estimée</small></div>
+    </div>
+
+    <p class="guichet"><b>Guichet 2</b><br><small>Administration</small></p>
+
+    <div class="steps">
+      @for (s of steps; track s.nom) {
+      <div class="step" [class.actif]="s.actif">
+        <div class="line"></div>
+        <b>{{ s.nom }}</b><small>{{ s.info }}</small>
+      </div>
+      }
+    </div>
+
+    <div class="smart ok">
+      <b>SmartVisit AI : visite possible.</b>
+      Fin estimée à 10h45, la caisse ferme à 12h00 : il reste 1h15 de marge. Vous pouvez venir maintenant.
+    </div>
+
+    <div class="actions">
+      <button class="btn">Suivre en direct</button>
+      <button class="btn outline">Annuler le ticket</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <div class="card rdv">
+      <small>Prochain rendez-vous</small>
+      <strong>Lun. 23 nov. · 09h30</strong>
+      <small>Carte grise · Guichet 2</small>
+    </div>
+
+    <div class="card">
+      <h3>État de la file</h3>
+      @for (g of guichets; track g.nom) {
+      <div class="item"><span>{{ g.nom }}</span><em [class.warn]="!g.ok">{{ g.etat }}</em></div>
+      }
+    </div>
+
+    <div class="card">
+      <h3>Notifications</h3>
+      @for (n of notifications; track n.titre) {
+      <div class="notif"><b>{{ n.titre }}</b><small>{{ n.detail }}</small></div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="card demarches">
+  <h3>Démarches disponibles</h3>
+  <div class="item"><span><b>Carte grise</b><br><small>3 étapes : Administration, Validation, Caisse</small></span><a>Voir la procédure</a></div>
+  <div class="item"><span><b>Autres procédures</b><br><small>Configurées par l'administrateur du service</small></span><a>Parcourir</a></div>
+</div>

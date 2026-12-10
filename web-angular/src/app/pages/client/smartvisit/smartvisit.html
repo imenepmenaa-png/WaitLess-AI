@@ -1,0 +1,19 @@
+<h1>SmartVisit AI</h1>
+<p class="sub">« Dois-je venir maintenant ? » Simulation pour la procédure Carte grise.</p>
+
+<div class="card form">
+  <label>Heure actuelle
+    <input type="time" [value]="heure()" (input)="setHeure($event)" />
+  </label>
+  <label>Personnes devant vous
+    <input type="number" min="0" [value]="personnes()" (input)="setPersonnes($event)" />
+  </label>
+  <small>Attente estimée : <b>{{ resultat().attente }} min</b></small>
+</div>
+
+<div class="card res" [class.ok]="resultat().type === 'ok'" [class.risque]="resultat().type === 'risque'" [class.non]="resultat().type === 'non'">
+  <b>{{ resultat().titre }}</b>
+  <p>{{ resultat().texte }}</p>
+</div>
+
+<small class="note">Recommandation fondée sur les données disponibles, pas une certitude.</small>

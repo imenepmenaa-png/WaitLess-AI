@@ -1,0 +1,75 @@
+<div class="welcome card">
+  <div class="texte">
+    <h1>Bonjour Admin,</h1>
+    <p>Bienvenue sur votre espace d'administration</p>
+    <small>Service des Mines · Gestion intelligente des files d'attente</small>
+  </div>
+  <img class="batiment" src="/images/batiment-mines.png" alt="Ministère de l'Industrie, des Mines et de l'Énergie" />
+</div>
+
+<div class="kpis">
+  @for (k of kpis; track k.label) {
+  <div class="card kpi">
+    <div class="dot" [style.background]="k.color"></div>
+    <div>
+      <strong>{{ k.value }}</strong>
+      <span>{{ k.label }}</span>
+      <em [class.down]="!k.up">{{ k.up ? '↑' : '↓' }} {{ k.trend }}</em>
+    </div>
+  </div>
+  }
+</div>
+
+<div class="row">
+  <div class="card">
+    <h3>Répartition des tickets</h3>
+    <div class="donut-wrap">
+      <div class="donut" [style.background]="donut"><span>1 248<br><small>Total</small></span></div>
+      <ul>
+        @for (r of repartition; track r.label) {
+        <li><i [style.background]="r.color"></i>{{ r.label }} <b>{{ r.pct }} %</b></li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Affluence par heure</h3>
+    <div class="bars">
+      @for (a of affluence; track a.h) {
+      <div class="bar-col">
+        <div class="bar" [style.height.px]="a.v * 0.6"></div>
+        <small>{{ a.h }}</small>
+      </div>
+      }
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="card">
+    <h3>État des guichets</h3>
+    @for (g of guichets; track g.nom) {
+    <div class="line">
+      <i [style.background]="g.color"></i>
+      <b>{{ g.nom }}</b><span>{{ g.etat }}</span><strong>{{ g.ticket }}</strong>
+    </div>
+    }
+  </div>
+
+  <div class="card">
+    <h3>Activités récentes</h3>
+    @for (a of activites; track a.texte) {
+    <div class="line">
+      <i [style.background]="a.color"></i>
+      <span>{{ a.texte }}</span><small>{{ a.temps }}</small>
+    </div>
+    }
+  </div>
+</div>
+
+<div class="smartvisit">
+  <h2>SmartVisit AI</h2>
+  <p>Dois-je venir maintenant ?</p>
+  <small>Obtenez une recommandation intelligente avant votre déplacement.</small>
+</div>
