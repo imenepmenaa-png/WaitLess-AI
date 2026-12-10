@@ -1,13 +1,7 @@
 
 package com.mines.waitless.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "etapes_procedure")
@@ -26,6 +20,11 @@ public class EtapeProcedure {
     @ManyToOne
     @JoinColumn(name = "procedure_id", nullable = false)
     private Procedure procedure;
+
+    // Guichet cible de l'étape (facultatif)
+    @ManyToOne
+    @JoinColumn(name = "guichet_id")
+    private Guichet guichet;
 
     public EtapeProcedure() {
     }
@@ -64,5 +63,13 @@ public class EtapeProcedure {
 
     public void setProcedure(Procedure procedure) {
         this.procedure = procedure;
+    }
+
+    public Guichet getGuichet() {
+        return guichet;
+    }
+
+    public void setGuichet(Guichet guichet) {
+        this.guichet = guichet;
     }
 }

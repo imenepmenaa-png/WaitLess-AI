@@ -1,33 +1,36 @@
-
 package com.mines.waitless.entity;
 
+import jakarta.persistence.*;
+
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToMany;
-import jakarta.persistence.Table;
-
+// Un ticket identifie tout le parcours du citoyen, quel que soit le nombre de guichets
 @Entity
-@Table(name = "tickets")
+@Table(name = "tickets",
+        uniqueConstraints = @UniqueConstraint(name = "uk_ticket_numero", columnNames = "numero"),
+        indexes = {
+                @Index(name = "idx_ticket_file", columnList = "service_id, statut, heureCreation"),
+                @Index(name = "idx_ticket_guichet", columnList = "guichet_id, statut")
+        })
 public class Ticket {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Version
+    private Long version;
+
+    @Column(nullable = false, length = 20)
     private String numero;
 
-    private String statut;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, columnDefinition = "varchar(30)")
+    private TicketStatus statut;
 
     private LocalDateTime heureCreation;
-
     private LocalDateTime heureAppel;
-
     private LocalDateTime heureFin;
-
     private Integer tempsAttenteEstimee;
 
     @ManyToOne
@@ -37,18 +40,26 @@ public class Ticket {
     @ManyToOne
     @JoinColumn(name = "service_id", nullable = false)
     private Service service;
-@ManyToOne
-@JoinColumn(name = "guichet_id")
-private Guichet guichet;
-    @OneToMany
-    @JoinTable(
-        name = "ticket_procedures",
-        joinColumns = @JoinColumn(name = "ticket_numero"),
-        inverseJoinColumns = @JoinColumn(name = "procedure_id")
-    )
-    private List<Procedure> procedures = new ArrayList<>();
 
-    public Ticket() {
+    @ManyToOne
+    @JoinColumn(name = "procedure_id")
+    private Procedure procedure;
+
+    // Guichet courant
+    @ManyToOne
+    @JoinColumn(name = "guichet_id")
+    private Guichet guichet;
+
+    @ManyToOne
+    @JoinColumn(name = "etape_courante_id")
+    private EtapeParcours etapeCourante;
+
+    public Long getId() {
+        return id;
+    }
+
+    public Long getVersion() {
+        return version;
     }
 
     public String getNumero() {
@@ -59,11 +70,11 @@ private Guichet guichet;
         this.numero = numero;
     }
 
-    public String getStatut() {
+    public TicketStatus getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(TicketStatus statut) {
         this.statut = statut;
     }
 
@@ -115,18 +126,27 @@ private Guichet guichet;
         this.service = service;
     }
 
-    public List<Procedure> getProcedures() {
-        return procedures;
+    public Procedure getProcedure() {
+        return procedure;
     }
 
-    public void setProcedures(List<Procedure> procedures) {
-        this.procedures = procedures;
+    public void setProcedure(Procedure procedure) {
+        this.procedure = procedure;
     }
+
     public Guichet getGuichet() {
-    return guichet;
-}
+        return guichet;
+    }
 
-public void setGuichet(Guichet guichet) {
-    this.guichet = guichet;
-}
+    public void setGuichet(Guichet guichet) {
+        this.guichet = guichet;
+    }
+
+    public EtapeParcours getEtapeCourante() {
+        return etapeCourante;
+    }
+
+    public void setEtapeCourante(EtapeParcours etapeCourante) {
+        this.etapeCourante = etapeCourante;
+    }
 }

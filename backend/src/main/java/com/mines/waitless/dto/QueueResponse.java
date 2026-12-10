@@ -1,5 +1,6 @@
 package com.mines.waitless.dto;
 
-public record QueueResponse(String numero, String statut, long position,
+import com.mines.waitless.entity.TicketStatus;
+public record QueueResponse(String numero, TicketStatus statut, long position,
                             long personnesDevant, long tempsAttenteEstimee) {
 }

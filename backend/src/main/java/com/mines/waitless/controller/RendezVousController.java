@@ -2,6 +2,7 @@ package com.mines.waitless.controller;
 
 import com.mines.waitless.dto.AppointmentRequest;
 import com.mines.waitless.dto.AppointmentResponse;
+import com.mines.waitless.entity.AppointmentStatus;
 import com.mines.waitless.entity.RendezVous;
 import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.exception.ApiException;
@@ -56,7 +57,7 @@ public class RendezVousController {
         rendezVous.setDateRendezVous(date);
         rendezVous.setHeureDebut(start);
         rendezVous.setHeureFin(end);
-        rendezVous.setStatut("CONFIRME");
+        rendezVous.setStatut(AppointmentStatus.CONFIRMED);
         rendezVous.setUtilisateur(utilisateur);
 
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -89,11 +90,11 @@ public class RendezVousController {
         RendezVous rendezVous =
                 findOwnAppointment(id, utilisateur, "You cannot cancel this appointment");
 
-        if ("ANNULE".equals(rendezVous.getStatut())) {
+        if (rendezVous.getStatut() == AppointmentStatus.CANCELLED) {
             throw ApiException.badRequest("Appointment is already cancelled");
         }
 
-        rendezVous.setStatut("ANNULE");
+        rendezVous.setStatut(AppointmentStatus.CANCELLED);
         return AppointmentResponse.from(rendezVousRepository.save(rendezVous));
     }
 

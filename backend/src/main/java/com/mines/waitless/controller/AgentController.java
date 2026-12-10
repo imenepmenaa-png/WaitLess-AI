@@ -2,8 +2,10 @@ package com.mines.waitless.controller;
 
 import com.mines.waitless.dto.*;
 import com.mines.waitless.entity.Guichet;
+import com.mines.waitless.entity.GuichetStatus;
 import com.mines.waitless.entity.Service;
 import com.mines.waitless.entity.Ticket;
+import com.mines.waitless.entity.TicketStatus;
 import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.exception.ApiException;
 import com.mines.waitless.repository.GuichetRepository;
@@ -15,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.EnumSet;
 
 @RestController
 @RequestMapping("/api/agent")
@@ -41,7 +44,7 @@ public class AgentController {
 
         Guichet guichet = getAgentGuichet(agent);
 
-        if (!"OUVERT".equalsIgnoreCase(guichet.getStatut())) {
+        if (guichet.getStatut() != GuichetStatus.OPEN) {
             throw ApiException.badRequest("Counter is not open");
         }
         if (!serviceRepository.existsById(idService)) {
@@ -49,12 +52,12 @@ public class AgentController {
         }
 
         Ticket ticket = ticketRepository
-                .findFirstByService_IdServiceAndStatutOrderByHeureCreationAsc(idService, "EN_ATTENTE");
+                .findFirstByService_IdServiceAndStatutOrderByHeureCreationAsc(idService, TicketStatus.WAITING);
         if (ticket == null) {
             throw ApiException.notFound("No waiting tickets");
         }
 
-        ticket.setStatut("APPELE");
+        ticket.setStatut(TicketStatus.CALLED);
         ticket.setHeureAppel(LocalDateTime.now());
         ticket.setGuichet(guichet);
         ticketRepository.save(ticket);
@@ -70,11 +73,11 @@ public class AgentController {
             @PathVariable String numero) {
 
         Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
-        if (!"APPELE".equals(ticket.getStatut())) {
+        if (ticket.getStatut() != TicketStatus.CALLED && ticket.getStatut() != TicketStatus.IN_PROGRESS) {
             throw ApiException.badRequest("Only called tickets can be put on hold");
         }
 
-        return changeStatus(ticket, "EN_PAUSE", "Ticket put on hold");
+        return changeStatus(ticket, TicketStatus.ON_HOLD, "Ticket put on hold");
     }
 
     @PutMapping("/tickets/{numero}/resume")
@@ -83,11 +86,11 @@ public class AgentController {
             @PathVariable String numero) {
 
         Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
-        if (!"EN_PAUSE".equals(ticket.getStatut())) {
+        if (ticket.getStatut() != TicketStatus.ON_HOLD) {
             throw ApiException.badRequest("Only tickets on hold can be resumed");
         }
 
-        return changeStatus(ticket, "APPELE", "Ticket resumed");
+        return changeStatus(ticket, TicketStatus.CALLED, "Ticket resumed");
     }
 
     @PutMapping("/tickets/{numero}/complete")
@@ -101,7 +104,7 @@ public class AgentController {
         }
 
         ticket.setHeureFin(LocalDateTime.now());
-        return changeStatus(ticket, "TERMINE", "Ticket completed successfully");
+        return changeStatus(ticket, TicketStatus.COMPLETED, "Ticket completed successfully");
     }
 
     @PutMapping("/tickets/{numero}/transfer")
@@ -120,7 +123,7 @@ public class AgentController {
 
         ticket.setService(newService);
         ticket.setGuichet(null);
-        ticket.setStatut("EN_ATTENTE");
+        ticket.setStatut(TicketStatus.WAITING);
         ticket.setHeureAppel(null);
         ticket.setHeureFin(null);
         ticket.setTempsAttenteEstimee(newService.getDureeMoyenneMinutes());
@@ -137,7 +140,7 @@ public class AgentController {
 
     // Le ticket doit être affecté au guichet de l'agent
     private Ticket findCounterTicket(Guichet guichet, String numero) {
-        Ticket ticket = ticketRepository.findById(numero)
+        Ticket ticket = ticketRepository.findByNumero(numero)
                 .orElseThrow(() -> ApiException.notFound("Ticket not found"));
         if (ticket.getGuichet() == null
                 || !ticket.getGuichet().getIdGuichet().equals(guichet.getIdGuichet())) {
@@ -147,10 +150,11 @@ public class AgentController {
     }
 
     private boolean isInService(Ticket ticket) {
-        return "APPELE".equals(ticket.getStatut()) || "EN_PAUSE".equals(ticket.getStatut());
+        return EnumSet.of(TicketStatus.CALLED, TicketStatus.IN_PROGRESS, TicketStatus.ON_HOLD)
+                .contains(ticket.getStatut());
     }
 
-    private TicketStatusResponse changeStatus(Ticket ticket, String statut, String message) {
+    private TicketStatusResponse changeStatus(Ticket ticket, TicketStatus statut, String message) {
         ticket.setStatut(statut);
         ticketRepository.save(ticket);
         return new TicketStatusResponse(message, ticket.getNumero(), statut);

@@ -7,7 +7,7 @@ public record GuichetResponse(Integer idGuichet, String numero, String statut, S
     public static GuichetResponse from(Guichet guichet) {
         return new GuichetResponse(guichet.getIdGuichet(),
                 guichet.getNumero() == null ? "" : guichet.getNumero(),
-                guichet.getStatut() == null ? "" : guichet.getStatut(),
+                guichet.getStatut() == null ? "" : guichet.getStatut().name(),
                 guichet.getOrganisation() == null ? "Not assigned" : guichet.getOrganisation().getNom());
     }
 }

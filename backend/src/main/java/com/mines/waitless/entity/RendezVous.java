@@ -4,13 +4,7 @@ package com.mines.waitless.entity;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "rendez_vous")
@@ -26,7 +20,17 @@ public class RendezVous {
 
     private LocalTime heureFin;
 
-    private String statut;
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(30)")
+    private AppointmentStatus statut;
+
+    @ManyToOne
+    @JoinColumn(name = "service_id")
+    private Service service;
+
+    @ManyToOne
+    @JoinColumn(name = "procedure_id")
+    private Procedure procedure;
 
     @ManyToOne
     @JoinColumn(name = "utilisateur_id")
@@ -67,11 +71,11 @@ public class RendezVous {
         this.heureFin = heureFin;
     }
 
-    public String getStatut() {
+    public AppointmentStatus getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(AppointmentStatus statut) {
         this.statut = statut;
     }
 
@@ -81,5 +85,21 @@ public class RendezVous {
 
     public void setUtilisateur(Utilisateur utilisateur) {
         this.utilisateur = utilisateur;
+    }
+
+    public Service getService() {
+        return service;
+    }
+
+    public void setService(Service service) {
+        this.service = service;
+    }
+
+    public Procedure getProcedure() {
+        return procedure;
+    }
+
+    public void setProcedure(Procedure procedure) {
+        this.procedure = procedure;
     }
 }

@@ -21,6 +21,13 @@ public class Service {
 
     private Integer priorite;
 
+    @Column(nullable = false)
+    private boolean actif = true;
+
+    @ManyToOne
+    @JoinColumn(name = "organisation_id")
+    private Organisation organisation;
+
     @OneToMany(mappedBy = "service")
     private List<Ticket> tickets = new ArrayList<>();
 
@@ -76,5 +83,21 @@ public class Service {
 
     public List<HoraireTravail> getHoraires() {
         return horaires;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
+    }
+
+    public Organisation getOrganisation() {
+        return organisation;
+    }
+
+    public void setOrganisation(Organisation organisation) {
+        this.organisation = organisation;
     }
 }

@@ -2,6 +2,7 @@ package com.mines.waitless.controller;
 
 import com.mines.waitless.dto.QueueResponse;
 import com.mines.waitless.entity.Ticket;
+import com.mines.waitless.entity.TicketStatus;
 import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.exception.ApiException;
 import com.mines.waitless.repository.TicketRepository;
@@ -25,23 +26,23 @@ public class QueueController {
             @PathVariable String numero,
             @AuthenticationPrincipal Utilisateur utilisateur) {
 
-        Ticket ticket = ticketRepository.findById(numero)
+        Ticket ticket = ticketRepository.findByNumero(numero)
                 .orElseThrow(() -> ApiException.notFound("Ticket not found"));
 
         if (!ticket.getUtilisateur().getId().equals(utilisateur.getId())) {
             throw ApiException.forbidden("You cannot access this ticket");
         }
 
-        String statut = ticket.getStatut();
+        TicketStatus statut = ticket.getStatut();
 
-        if ("ANNULE".equals(statut) || "TERMINE".equals(statut) || "APPELE".equals(statut)) {
+        if (statut != TicketStatus.WAITING) {
             return new QueueResponse(ticket.getNumero(), statut, 0, 0, 0);
         }
 
         long personnesDevant = ticketRepository
                 .countByService_IdServiceAndStatutAndHeureCreationBefore(
                         ticket.getService().getIdService(),
-                        "EN_ATTENTE",
+                        TicketStatus.WAITING,
                         ticket.getHeureCreation());
 
         int dureeMoyenne = ticket.getService().getDureeMoyenneMinutes() == null

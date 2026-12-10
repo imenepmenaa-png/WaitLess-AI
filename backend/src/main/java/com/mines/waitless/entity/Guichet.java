@@ -1,14 +1,10 @@
 
 package com.mines.waitless.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
+import java.util.HashSet;
+import java.util.Set;
+
+import jakarta.persistence.*;
 
 @Entity
 @Table(name = "guichets")
@@ -20,7 +16,19 @@ public class Guichet {
 
     private String numero;
 
-    private String statut;
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "varchar(30)")
+    private GuichetStatus statut;
+
+    @Column(nullable = false)
+    private boolean actif = true;
+
+    // Services traités par ce guichet
+    @ManyToMany
+    @JoinTable(name = "guichet_services",
+            joinColumns = @JoinColumn(name = "guichet_id"),
+            inverseJoinColumns = @JoinColumn(name = "service_id"))
+    private Set<Service> services = new HashSet<>();
 
     @OneToOne
     @JoinColumn(name = "agent_id", unique = true)
@@ -45,11 +53,11 @@ public class Guichet {
         this.numero = numero;
     }
 
-    public String getStatut() {
+    public GuichetStatus getStatut() {
         return statut;
     }
 
-    public void setStatut(String statut) {
+    public void setStatut(GuichetStatus statut) {
         this.statut = statut;
     }
 
@@ -67,5 +75,17 @@ public class Guichet {
 
     public void setOrganisation(Organisation organisation) {
         this.organisation = organisation;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
+    }
+
+    public Set<Service> getServices() {
+        return services;
     }
 }

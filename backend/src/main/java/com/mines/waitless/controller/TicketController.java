@@ -4,6 +4,7 @@ import com.mines.waitless.dto.CreateTicketRequest;
 import com.mines.waitless.dto.TicketResponse;
 import com.mines.waitless.entity.Service;
 import com.mines.waitless.entity.Ticket;
+import com.mines.waitless.entity.TicketStatus;
 import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.exception.ApiException;
 import com.mines.waitless.repository.ServiceRepository;
@@ -16,6 +17,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
@@ -44,7 +46,7 @@ public class TicketController {
 
         Ticket ticket = new Ticket();
         ticket.setNumero("TCK-" + UUID.randomUUID().toString().substring(0, 8).toUpperCase());
-        ticket.setStatut("EN_ATTENTE");
+        ticket.setStatut(TicketStatus.WAITING);
         ticket.setHeureCreation(LocalDateTime.now());
         ticket.setTempsAttenteEstimee(
                 service.getDureeMoyenneMinutes() == null ? 0 : service.getDureeMoyenneMinutes());
@@ -79,16 +81,17 @@ public class TicketController {
 
         Ticket ticket = findOwnTicket(numero, utilisateur, "You cannot cancel this ticket");
 
-        if ("APPELE".equals(ticket.getStatut()) || "TERMINE".equals(ticket.getStatut())) {
+        if (EnumSet.of(TicketStatus.CALLED, TicketStatus.IN_PROGRESS, TicketStatus.COMPLETED)
+                .contains(ticket.getStatut())) {
             throw ApiException.badRequest("This ticket can no longer be cancelled");
         }
 
-        ticket.setStatut("ANNULE");
+        ticket.setStatut(TicketStatus.CANCELLED);
         return TicketResponse.from(ticketRepository.save(ticket));
     }
 
     private Ticket findOwnTicket(String numero, Utilisateur utilisateur, String forbiddenMessage) {
-        Ticket ticket = ticketRepository.findById(numero)
+        Ticket ticket = ticketRepository.findByNumero(numero)
                 .orElseThrow(() -> ApiException.notFound("Ticket not found"));
         if (!ticket.getUtilisateur().getId().equals(utilisateur.getId())) {
             throw ApiException.forbidden(forbiddenMessage);

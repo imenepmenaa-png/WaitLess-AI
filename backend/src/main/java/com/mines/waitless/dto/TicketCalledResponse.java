@@ -1,5 +1,6 @@
 package com.mines.waitless.dto;
 
-public record TicketCalledResponse(String message, String numero, String statut,
+import com.mines.waitless.entity.TicketStatus;
+public record TicketCalledResponse(String message, String numero, TicketStatus statut,
                                    String heureAppel, String guichet) {
 }

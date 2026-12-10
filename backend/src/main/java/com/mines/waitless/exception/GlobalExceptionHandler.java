@@ -3,6 +3,7 @@ package com.mines.waitless.exception;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -41,6 +42,12 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleConflict(DataIntegrityViolationException exception) {
         return error(HttpStatus.CONFLICT, "Operation conflicts with existing data");
+    }
+
+    // Modification simultanée du même ticket (@Version)
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    public ResponseEntity<ApiError> handleConcurrentUpdate(OptimisticLockingFailureException exception) {
+        return error(HttpStatus.CONFLICT, "Resource was modified by someone else, please retry");
     }
 
     @ExceptionHandler(Exception.class)

@@ -12,14 +12,15 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 
 ## Décisions validées
 - Fonction clé : transfert du client entre guichets (même ticket = même parcours, EtapeParcours + TransfertGuichet). Client transféré prioritaire dans la nouvelle file.
-- Statuts en enum anglais : WAITING, CALLED, IN_PROGRESS, TRANSFERRED, COMPLETED, CANCELLED, MISSED. La base ne contient aucune donnée à conserver.
-- Migrations Flyway. Notifications par polling d'abord, WebSocket plus tard. Flutter en français.
+- Statuts en enum anglais : WAITING, CALLED, IN_PROGRESS, TRANSFERRED, COMPLETED, CANCELLED, MISSED, plus ON_HOLD (pause hold/resume). La base ne contient aucune donnée à conserver.
+- Pas de Flyway (MariaDB 10.4 de XAMPP) : schéma géré par `ddl-auto=update` (ne modifie ni clé primaire ni colonnes existantes : recréer les tables si besoin). Notifications par polling d'abord, WebSocket plus tard. Flutter en français.
 - Priorité : backend + transfert + connexion Angular/Flutter. L'IA après (temps d'attente d'abord, DocuCheck en dernier), mais garder le modèle prêt pour l'IA.
 
 ## Avancement
 - Phase 1 (audit) : faite.
 - Phase 2 (architecture unifiée) : faite sans Flutter (backend et Angular démarrent). 
-- Phase 3a (sécurité) : faite et testée (rôles JWT CLIENT/AGENT/ADMIN, DTO, validation, exceptions). Prochaine : phase 3b (modèle de données).
+- Phase 3a (sécurité) : faite et testée (rôles JWT CLIENT/AGENT/ADMIN, DTO, validation, exceptions).
+- Phase 3b (modèle de données + ADMIN initial) : faite et testée. EtapeParcours, TransfertGuichet, Notification, DocumentRequis existent mais aucune API ne les utilise encore. Prochaine : phase 3c (CRUD admin, files par guichet, transfert, notifications, statistiques).
 
 ## Règles
 - Travailler par petites étapes et s'arrêter après chaque étape demandée avec un court rapport.

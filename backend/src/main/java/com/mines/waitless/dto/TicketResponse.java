@@ -1,10 +1,11 @@
 package com.mines.waitless.dto;
 
+import com.mines.waitless.entity.TicketStatus;
 import com.mines.waitless.entity.Ticket;
 
 import java.time.LocalDateTime;
 
-public record TicketResponse(String numero, String statut, LocalDateTime heureCreation,
+public record TicketResponse(String numero, TicketStatus statut, LocalDateTime heureCreation,
                              LocalDateTime heureAppel, LocalDateTime heureFin,
                              Integer tempsAttenteEstimee, ServiceSummary service) {
 

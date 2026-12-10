@@ -21,7 +21,15 @@ public class Procedure {
     private Integer dureeEstimee;
 
     @OneToMany(mappedBy = "procedure", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("ordre")
     private List<EtapeProcedure> etapes = new ArrayList<>();
+
+    @ManyToOne
+    @JoinColumn(name = "service_id")
+    private Service service;
+
+    @OneToMany(mappedBy = "procedure", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<DocumentRequis> documentsRequis = new ArrayList<>();
 
     public Procedure() {
     }
@@ -56,5 +64,17 @@ public class Procedure {
 
     public List<EtapeProcedure> getEtapes() {
         return etapes;
+    }
+
+    public Service getService() {
+        return service;
+    }
+
+    public void setService(Service service) {
+        this.service = service;
+    }
+
+    public List<DocumentRequis> getDocumentsRequis() {
+        return documentsRequis;
     }
 }

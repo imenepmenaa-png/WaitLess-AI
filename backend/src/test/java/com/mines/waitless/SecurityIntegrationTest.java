@@ -28,7 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 // Utilise la base de développement ; @Transactional annule les écritures après chaque test
-@SpringBootTest
+@SpringBootTest(properties = {"app.admin.email=", "app.admin.password="})
 @Transactional
 class SecurityIntegrationTest {
 
@@ -163,7 +163,7 @@ class SecurityIntegrationTest {
         organisations.save(organisation);
         Guichet guichet = new Guichet();
         guichet.setNumero("G-test");
-        guichet.setStatut("OUVERT");
+        guichet.setStatut(GuichetStatus.OPEN);
         guichet.setAgent(agent);
         guichet.setOrganisation(organisation);
         guichets.save(guichet);
@@ -173,7 +173,7 @@ class SecurityIntegrationTest {
         String created = call(post("/api/tickets").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"idService\":\"%s\"}".formatted(first.getIdService())), client)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.statut").value("EN_ATTENTE"))
+                .andExpect(jsonPath("$.statut").value("WAITING"))
                 .andExpect(jsonPath("$.service.nomService").value("TEST-A"))
                 .andReturn().getResponse().getContentAsString();
         String numero = JsonPath.read(created, "$.numero");
@@ -181,18 +181,18 @@ class SecurityIntegrationTest {
         call(get("/api/queue/" + numero), client).andExpect(status().isOk())
                 .andExpect(jsonPath("$.position").value(1));
         call(post("/api/agent/next/" + first.getIdService()), agent).andExpect(status().isOk())
-                .andExpect(jsonPath("$.statut").value("APPELE"));
+                .andExpect(jsonPath("$.statut").value("CALLED"));
         call(put("/api/agent/tickets/" + numero + "/hold"), agent)
-                .andExpect(jsonPath("$.statut").value("EN_PAUSE"));
+                .andExpect(jsonPath("$.statut").value("ON_HOLD"));
         call(put("/api/agent/tickets/" + numero + "/resume"), agent)
-                .andExpect(jsonPath("$.statut").value("APPELE"));
+                .andExpect(jsonPath("$.statut").value("CALLED"));
         call(put("/api/agent/tickets/" + numero + "/transfer").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"idService\":\"%s\"}".formatted(second.getIdService())), agent)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.newService").value("TEST-B"));
         call(post("/api/agent/next/" + second.getIdService()), agent).andExpect(status().isOk());
         call(put("/api/agent/tickets/" + numero + "/complete"), agent)
-                .andExpect(jsonPath("$.statut").value("TERMINE"));
+                .andExpect(jsonPath("$.statut").value("COMPLETED"));
         call(put("/api/tickets/" + numero + "/cancel"), client).andExpect(status().isBadRequest());
     }
 
