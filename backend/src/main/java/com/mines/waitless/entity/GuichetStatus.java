@@ -1,5 +1,9 @@
 package com.mines.waitless.entity;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
+
 public enum GuichetStatus {
-    OPEN, CLOSED, PAUSED
+    @JsonAlias("OUVERT") OPEN,
+    @JsonAlias("FERME") CLOSED,
+    @JsonAlias("PAUSE") PAUSED
 }

@@ -21,12 +21,15 @@ public class ProcedureController {
 
     @GetMapping
     public List<ProcedureResponse> getAllProcedures() {
-        return procedureRepository.findAll().stream().map(ProcedureResponse::from).toList();
+        return procedureRepository.findAll().stream()
+                .filter(procedure -> procedure.isActif())
+                .map(ProcedureResponse::from).toList();
     }
 
     @GetMapping("/{id}")
     public ProcedureResponse getProcedureById(@PathVariable Integer id) {
         return procedureRepository.findById(id)
+                .filter(procedure -> procedure.isActif())
                 .map(ProcedureResponse::from)
                 .orElseThrow(() -> ApiException.notFound("Procedure not found"));
     }

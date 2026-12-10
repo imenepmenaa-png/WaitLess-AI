@@ -57,7 +57,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 .orElse(null);
 
         // Le rôle du token doit correspondre au rôle enregistré en base
-        if (user == null
+        if (user == null || !user.isActif()
                 || !user.getRole().name().equals(jwtService.extractRole(jwt))) {
             return;
         }

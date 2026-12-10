@@ -20,6 +20,9 @@ public class Procedure {
 
     private Integer dureeEstimee;
 
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean actif = true;
+
     @OneToMany(mappedBy = "procedure", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("ordre")
     private List<EtapeProcedure> etapes = new ArrayList<>();
@@ -76,5 +79,13 @@ public class Procedure {
 
     public List<DocumentRequis> getDocumentsRequis() {
         return documentsRequis;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
     }
 }

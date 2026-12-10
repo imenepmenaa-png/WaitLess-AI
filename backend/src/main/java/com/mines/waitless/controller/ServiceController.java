@@ -21,12 +21,15 @@ public class ServiceController {
 
     @GetMapping
     public List<ServiceResponse> getAllServices() {
-        return serviceRepository.findAll().stream().map(ServiceResponse::from).toList();
+        return serviceRepository.findAll().stream()
+                .filter(service -> service.isActif())
+                .map(ServiceResponse::from).toList();
     }
 
     @GetMapping("/{id}")
     public ServiceResponse getServiceById(@PathVariable String id) {
         return serviceRepository.findById(id)
+                .filter(service -> service.isActif())
                 .map(ServiceResponse::from)
                 .orElseThrow(() -> ApiException.notFound("Service not found"));
     }

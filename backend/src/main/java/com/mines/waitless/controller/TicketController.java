@@ -42,6 +42,7 @@ public class TicketController {
             @Valid @RequestBody CreateTicketRequest request) {
 
         Service service = serviceRepository.findById(request.idService())
+                .filter(Service::isActif)
                 .orElseThrow(() -> ApiException.notFound("Service not found"));
 
         Ticket ticket = new Ticket();

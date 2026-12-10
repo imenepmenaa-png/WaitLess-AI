@@ -30,6 +30,10 @@ public abstract class Utilisateur {
     @Column(nullable = false)
     private String motDePasse;
 
+    // Un compte désactivé ne peut plus se connecter
+    @Column(nullable = false, columnDefinition = "boolean default true")
+    private boolean actif = true;
+
     public abstract Role getRole();
 
     public Utilisateur() {
@@ -61,5 +65,13 @@ public abstract class Utilisateur {
 
     public void setMotDePasse(String motDePasse) {
         this.motDePasse = motDePasse;
+    }
+
+    public boolean isActif() {
+        return actif;
+    }
+
+    public void setActif(boolean actif) {
+        this.actif = actif;
     }
 }

@@ -48,6 +48,7 @@ public class AuthService {
         Utilisateur utilisateur = utilisateurRepository
                 .findByEmail(request.getEmail())
                 .filter(user -> passwordEncoder.matches(request.getMotDePasse(), user.getMotDePasse()))
+                .filter(Utilisateur::isActif)
                 .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
 
         return toResponse(utilisateur);

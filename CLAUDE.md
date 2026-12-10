@@ -20,7 +20,8 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 1 (audit) : faite.
 - Phase 2 (architecture unifiée) : faite sans Flutter (backend et Angular démarrent). 
 - Phase 3a (sécurité) : faite et testée (rôles JWT CLIENT/AGENT/ADMIN, DTO, validation, exceptions).
-- Phase 3b (modèle de données + ADMIN initial) : faite et testée. EtapeParcours, TransfertGuichet, Notification, DocumentRequis existent mais aucune API ne les utilise encore. Prochaine : phase 3c (CRUD admin, files par guichet, transfert, notifications, statistiques).
+- Phase 3b (modèle de données + ADMIN initial) : faite et testée. EtapeParcours, TransfertGuichet, Notification, DocumentRequis existent mais aucune API ne les utilise encore. 
+- Phase 3c-1 (API admin) : faite et testée. CRUD services, procédures (étapes, documents requis), guichets, horaires (`/api/admin/...`), comptes AGENT et affectation au guichet. DELETE = désactivation (sauf horaires). Statuts guichet OPEN/CLOSED/PAUSED (OUVERT/FERME/PAUSE acceptés en entrée). Prochaine : phase 3c-2 (files par guichet, transfert, notifications, statistiques).
 
 ## Règles
 - Travailler par petites étapes et s'arrêter après chaque étape demandée avec un court rapport.

@@ -4,7 +4,6 @@ import com.mines.waitless.dto.*;
 import com.mines.waitless.entity.Organisation;
 import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.exception.ApiException;
-import com.mines.waitless.repository.GuichetRepository;
 import com.mines.waitless.repository.OrganisationRepository;
 import com.mines.waitless.repository.UtilisateurRepository;
 import jakarta.validation.Valid;
@@ -23,15 +22,12 @@ public class AdminController {
 
     private final UtilisateurRepository utilisateurRepository;
     private final OrganisationRepository organisationRepository;
-    private final GuichetRepository guichetRepository;
 
     public AdminController(
             UtilisateurRepository utilisateurRepository,
-            OrganisationRepository organisationRepository,
-            GuichetRepository guichetRepository) {
+            OrganisationRepository organisationRepository) {
         this.utilisateurRepository = utilisateurRepository;
         this.organisationRepository = organisationRepository;
-        this.guichetRepository = guichetRepository;
     }
 
     @GetMapping("/users")
@@ -80,10 +76,6 @@ public class AdminController {
                 "Organisation updated successfully", updated.getIdOrganisation(), updated.getNom());
     }
 
-    @GetMapping("/guichets")
-    public List<GuichetResponse> getAllGuichets() {
-        return guichetRepository.findAll().stream().map(GuichetResponse::from).toList();
-    }
 
     private Utilisateur findUser(Long id) {
         return utilisateurRepository.findById(id)

@@ -119,6 +119,7 @@ public class AgentController {
         }
 
         Service newService = serviceRepository.findById(request.idService())
+                .filter(Service::isActif)
                 .orElseThrow(() -> ApiException.notFound("New service not found"));
 
         ticket.setService(newService);
