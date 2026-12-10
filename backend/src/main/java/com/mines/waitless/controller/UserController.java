@@ -1,23 +1,20 @@
-
 package com.mines.waitless.controller;
 
-import java.util.Map;
- 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
+import com.mines.waitless.dto.ProfileUpdateRequest;
+import com.mines.waitless.dto.ProfileUpdateResponse;
+import com.mines.waitless.dto.UserResponse;
 import com.mines.waitless.entity.Citoyen;
 import com.mines.waitless.entity.Utilisateur;
+import com.mines.waitless.exception.ApiException;
 import com.mines.waitless.repository.UtilisateurRepository;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/users")
+@PreAuthorize("isAuthenticated()")
 public class UserController {
 
     private final UtilisateurRepository utilisateurRepository;
@@ -26,106 +23,28 @@ public class UserController {
         this.utilisateurRepository = utilisateurRepository;
     }
 
-    // GET MY PROFILE
     @GetMapping("/me")
-    public ResponseEntity<?> getMyProfile(Authentication authentication) {
-
-        Utilisateur utilisateur = getAuthenticatedUser(authentication);
-
-        if (utilisateur == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "User not authenticated"));
-        }
-
-        String type = utilisateur.getClass()
-                .getSimpleName()
-                .toUpperCase();
-
-        String telephone = "";
-
-        if (utilisateur instanceof Citoyen citoyen) {
-            telephone = citoyen.getTelephone() == null
-                    ? "" : citoyen.getTelephone();
-        }
-
-        return ResponseEntity.ok(Map.of(
-                "id", utilisateur.getId(),
-                "nomComplet", utilisateur.getNomComplet(),
-                "email", utilisateur.getEmail(),
-                "type", type,
-                "telephone", telephone
-        ));
+    public UserResponse getMyProfile(@AuthenticationPrincipal Utilisateur utilisateur) {
+        return UserResponse.from(utilisateur);
     }
 
-    // UPDATE MY PROFILE
     @PutMapping("/me")
-    public ResponseEntity<?> updateMyProfile(
-            Authentication authentication,
-            @RequestBody Map<String, String> request) {
+    public ProfileUpdateResponse updateMyProfile(
+            @AuthenticationPrincipal Utilisateur utilisateur,
+            @Valid @RequestBody ProfileUpdateRequest request) {
 
-        Utilisateur utilisateur = getAuthenticatedUser(authentication);
-
-        if (utilisateur == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body(Map.of("message", "User not authenticated"));
+        if (!request.email().equals(utilisateur.getEmail())
+                && utilisateurRepository.existsByEmail(request.email())) {
+            throw ApiException.badRequest("Email already exists");
         }
 
-        String nomComplet = request.get("nomComplet");
-        String email = request.get("email");
-
-        if (nomComplet == null || nomComplet.isBlank()
-                || email == null || email.isBlank()) {
-
-            return ResponseEntity.badRequest()
-                    .body(Map.of(
-                            "message",
-                            "Name and email are required"
-                    ));
-        }
-
-        boolean emailUsed =
-                utilisateurRepository.existsByEmail(email);
-
-        if (emailUsed && !email.equals(utilisateur.getEmail())) {
-            return ResponseEntity.badRequest()
-                    .body(Map.of("message", "Email already exists"));
-        }
-
-        utilisateur.setNomComplet(nomComplet);
-        utilisateur.setEmail(email);
+        utilisateur.setNomComplet(request.nomComplet());
+        utilisateur.setEmail(request.email());
 
         if (utilisateur instanceof Citoyen citoyen) {
-            String telephone = request.get("telephone");
-            citoyen.setTelephone(telephone);
+            citoyen.setTelephone(request.telephone());
         }
 
-        Utilisateur updatedUser =
-                utilisateurRepository.save(utilisateur);
-
-        String telephone = "";
-
-        if (updatedUser instanceof Citoyen citoyen
-                && citoyen.getTelephone() != null) {
-            telephone = citoyen.getTelephone();
-        }
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Profile updated successfully",
-                "nomComplet", updatedUser.getNomComplet(),
-                "email", updatedUser.getEmail(),
-                "telephone", telephone
-        ));
-    }
-
-    // GET AUTHENTICATED USER
-    private Utilisateur getAuthenticatedUser(
-            Authentication authentication) {
-
-        if (authentication == null
-                || !(authentication.getPrincipal() instanceof Utilisateur)) {
-            return null;
-        }
-
-        return (Utilisateur) authentication.getPrincipal();
+        return ProfileUpdateResponse.from(utilisateurRepository.save(utilisateur));
     }
 }

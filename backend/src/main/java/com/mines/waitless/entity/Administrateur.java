@@ -8,6 +8,11 @@ import jakarta.persistence.Entity;
 @DiscriminatorValue("ADMIN")
 public class Administrateur extends Utilisateur {
 
+    @Override
+    public Role getRole() {
+        return Role.ADMIN;
+    }
+
     public Administrateur() {
         super();
     }

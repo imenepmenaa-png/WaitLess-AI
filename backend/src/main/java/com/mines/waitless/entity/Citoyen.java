@@ -12,6 +12,11 @@ public class Citoyen extends Utilisateur {
     @Column
     private String telephone;
 
+    @Override
+    public Role getRole() {
+        return Role.CLIENT;
+    }
+
     public Citoyen() {
         super();
     }

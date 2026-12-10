@@ -12,6 +12,11 @@ public class AgentGuichet extends Utilisateur {
     @Column
     private String matricule;
 
+    @Override
+    public Role getRole() {
+        return Role.AGENT;
+    }
+
     public AgentGuichet() {
         super();
     }

@@ -18,7 +18,8 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 
 ## Avancement
 - Phase 1 (audit) : faite.
-- Phase 2 (architecture unifiée) : faite sans Flutter (backend et Angular démarrent). Prochaine : phase 3 (backend).
+- Phase 2 (architecture unifiée) : faite sans Flutter (backend et Angular démarrent). 
+- Phase 3a (sécurité) : faite et testée (rôles JWT CLIENT/AGENT/ADMIN, DTO, validation, exceptions). Prochaine : phase 3b (modèle de données).
 
 ## Règles
 - Travailler par petites étapes et s'arrêter après chaque étape demandée avec un court rapport.

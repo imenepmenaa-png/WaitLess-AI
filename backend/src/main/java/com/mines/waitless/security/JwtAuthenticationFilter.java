@@ -1,22 +1,21 @@
-
 package com.mines.waitless.security;
 
-import java.io.IOException;
-import java.util.Collections;
-
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
-import org.springframework.stereotype.Component;
-import org.springframework.web.filter.OncePerRequestFilter;
-
+import com.mines.waitless.entity.Utilisateur;
 import com.mines.waitless.repository.UtilisateurRepository;
-
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -32,15 +31,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-
-        String path = request.getServletPath();
-
-        return path.equals("/api/auth/login")
-                || path.equals("/api/auth/register");
-    }
-
-    @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -49,52 +39,36 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String authHeader = request.getHeader("Authorization");
 
-        System.out.println("========== JWT FILTER ==========");
-        System.out.println("Request: " + request.getMethod()
-                + " " + request.getRequestURI());
-
-        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
-        }
-
-        String jwt = authHeader.substring(7);
-
-        try {
-            String email = jwtService.extractUsername(jwt);
-
-            var userOptional = utilisateurRepository.findByEmail(email);
-
-            if (userOptional.isPresent()) {
-
-                var user = userOptional.get();
-
-                if (jwtService.isTokenValid(jwt, user)) {
-
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    user,
-                                    null,
-                                    Collections.emptyList()
-                            );
-
-                    authentication.setDetails(
-                            new WebAuthenticationDetailsSource()
-                                    .buildDetails(request)
-                    );
-
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-
-                    System.out.println("SUCCESS: JWT authentication completed");
-                }
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+            try {
+                authenticate(request, authHeader.substring(7));
+            } catch (JwtException | IllegalArgumentException exception) {
+                // Token invalide ou expiré : la requête reste anonyme (401)
+                SecurityContextHolder.clearContext();
             }
-
-        } catch (JwtException | IllegalArgumentException exception) {
-            System.out.println("JWT ERROR: " + exception.getMessage());
-            SecurityContextHolder.clearContext();
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    private void authenticate(HttpServletRequest request, String jwt) {
+        Utilisateur user = utilisateurRepository
+                .findByEmail(jwtService.extractUsername(jwt))
+                .orElse(null);
+
+        // Le rôle du token doit correspondre au rôle enregistré en base
+        if (user == null
+                || !user.getRole().name().equals(jwtService.extractRole(jwt))) {
+            return;
+        }
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(
+                        user,
+                        null,
+                        List.of(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())));
+        authentication.setDetails(
+                new WebAuthenticationDetailsSource().buildDetails(request));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
     }
 }

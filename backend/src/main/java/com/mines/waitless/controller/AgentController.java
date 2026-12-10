@@ -1,24 +1,24 @@
-
 package com.mines.waitless.controller;
 
-import java.time.LocalDateTime;
-import java.util.Map;
-
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.Authentication;
-import org.springframework.web.bind.annotation.*;
-
-import com.mines.waitless.entity.AgentGuichet;
+import com.mines.waitless.dto.*;
 import com.mines.waitless.entity.Guichet;
 import com.mines.waitless.entity.Service;
 import com.mines.waitless.entity.Ticket;
+import com.mines.waitless.entity.Utilisateur;
+import com.mines.waitless.exception.ApiException;
 import com.mines.waitless.repository.GuichetRepository;
 import com.mines.waitless.repository.ServiceRepository;
 import com.mines.waitless.repository.TicketRepository;
+import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDateTime;
 
 @RestController
 @RequestMapping("/api/agent")
+@PreAuthorize("hasRole('AGENT')")
 public class AgentController {
 
     private final GuichetRepository guichetRepository;
@@ -29,260 +29,130 @@ public class AgentController {
             GuichetRepository guichetRepository,
             TicketRepository ticketRepository,
             ServiceRepository serviceRepository) {
-
         this.guichetRepository = guichetRepository;
         this.ticketRepository = ticketRepository;
         this.serviceRepository = serviceRepository;
     }
 
-    private Guichet getAgentGuichet(Authentication authentication) {
-
-        if (authentication == null ||
-                !(authentication.getPrincipal() instanceof AgentGuichet)) {
-            return null;
-        }
-
-        AgentGuichet agent =
-                (AgentGuichet) authentication.getPrincipal();
-
-        return guichetRepository.findByAgent_Id(agent.getId())
-                .orElse(null);
-    }
-
-    private ResponseEntity<?> error(String message, HttpStatus status) {
-        return ResponseEntity.status(status)
-                .body(Map.of("message", message));
-    }
-
-    private boolean ticketBelongsToGuichet(
-            Ticket ticket, Guichet guichet) {
-
-        return ticket.getGuichet() != null
-                && ticket.getGuichet().getIdGuichet()
-                .equals(guichet.getIdGuichet());
-    }
-
     @PostMapping("/next/{idService}")
-    public ResponseEntity<?> callNextTicket(
-            Authentication authentication,
+    public TicketCalledResponse callNextTicket(
+            @AuthenticationPrincipal Utilisateur agent,
             @PathVariable String idService) {
 
-        Guichet guichet = getAgentGuichet(authentication);
-
-        if (guichet == null) {
-            return error("Agent or assigned counter not found",
-                    HttpStatus.FORBIDDEN);
-        }
+        Guichet guichet = getAgentGuichet(agent);
 
         if (!"OUVERT".equalsIgnoreCase(guichet.getStatut())) {
-            return error("Counter is not open", HttpStatus.BAD_REQUEST);
+            throw ApiException.badRequest("Counter is not open");
         }
-
         if (!serviceRepository.existsById(idService)) {
-            return error("Service not found", HttpStatus.NOT_FOUND);
+            throw ApiException.notFound("Service not found");
         }
 
-        Ticket ticket =
-                ticketRepository
-                .findFirstByService_IdServiceAndStatutOrderByHeureCreationAsc(
-                        idService, "EN_ATTENTE");
-
+        Ticket ticket = ticketRepository
+                .findFirstByService_IdServiceAndStatutOrderByHeureCreationAsc(idService, "EN_ATTENTE");
         if (ticket == null) {
-            return error("No waiting tickets", HttpStatus.NOT_FOUND);
+            throw ApiException.notFound("No waiting tickets");
         }
 
         ticket.setStatut("APPELE");
         ticket.setHeureAppel(LocalDateTime.now());
         ticket.setGuichet(guichet);
-
         ticketRepository.save(ticket);
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Ticket called successfully",
-                "numero", ticket.getNumero(),
-                "statut", ticket.getStatut(),
-                "heureAppel", ticket.getHeureAppel().toString(),
-                "guichet", guichet.getNumero() == null
-                        ? "" : guichet.getNumero()
-        ));
+        return new TicketCalledResponse("Ticket called successfully", ticket.getNumero(),
+                ticket.getStatut(), ticket.getHeureAppel().toString(),
+                guichet.getNumero() == null ? "" : guichet.getNumero());
     }
 
     @PutMapping("/tickets/{numero}/hold")
-    public ResponseEntity<?> holdTicket(
-            Authentication authentication,
+    public TicketStatusResponse holdTicket(
+            @AuthenticationPrincipal Utilisateur agent,
             @PathVariable String numero) {
 
-        Guichet guichet = getAgentGuichet(authentication);
-
-        if (guichet == null) {
-            return error("Agent or assigned counter not found",
-                    HttpStatus.FORBIDDEN);
-        }
-
-        Ticket ticket = ticketRepository.findById(numero).orElse(null);
-
-        if (ticket == null) {
-            return error("Ticket not found", HttpStatus.NOT_FOUND);
-        }
-
-        if (!ticketBelongsToGuichet(ticket, guichet)) {
-            return error("This ticket is not assigned to your counter",
-                    HttpStatus.FORBIDDEN);
-        }
-
+        Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
         if (!"APPELE".equals(ticket.getStatut())) {
-            return error("Only called tickets can be put on hold",
-                    HttpStatus.BAD_REQUEST);
+            throw ApiException.badRequest("Only called tickets can be put on hold");
         }
 
-        ticket.setStatut("EN_PAUSE");
-        ticketRepository.save(ticket);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Ticket put on hold",
-                "numero", ticket.getNumero(),
-                "statut", ticket.getStatut()
-        ));
+        return changeStatus(ticket, "EN_PAUSE", "Ticket put on hold");
     }
 
     @PutMapping("/tickets/{numero}/resume")
-    public ResponseEntity<?> resumeTicket(
-            Authentication authentication,
+    public TicketStatusResponse resumeTicket(
+            @AuthenticationPrincipal Utilisateur agent,
             @PathVariable String numero) {
 
-        Guichet guichet = getAgentGuichet(authentication);
-
-        if (guichet == null) {
-            return error("Agent or assigned counter not found",
-                    HttpStatus.FORBIDDEN);
-        }
-
-        Ticket ticket = ticketRepository.findById(numero).orElse(null);
-
-        if (ticket == null) {
-            return error("Ticket not found", HttpStatus.NOT_FOUND);
-        }
-
-        if (!ticketBelongsToGuichet(ticket, guichet)) {
-            return error("This ticket is not assigned to your counter",
-                    HttpStatus.FORBIDDEN);
-        }
-
+        Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
         if (!"EN_PAUSE".equals(ticket.getStatut())) {
-            return error("Only tickets on hold can be resumed",
-                    HttpStatus.BAD_REQUEST);
+            throw ApiException.badRequest("Only tickets on hold can be resumed");
         }
 
-        ticket.setStatut("APPELE");
-        ticketRepository.save(ticket);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Ticket resumed",
-                "numero", ticket.getNumero(),
-                "statut", ticket.getStatut()
-        ));
+        return changeStatus(ticket, "APPELE", "Ticket resumed");
     }
 
     @PutMapping("/tickets/{numero}/complete")
-    public ResponseEntity<?> completeTicket(
-            Authentication authentication,
+    public TicketStatusResponse completeTicket(
+            @AuthenticationPrincipal Utilisateur agent,
             @PathVariable String numero) {
 
-        Guichet guichet = getAgentGuichet(authentication);
-
-        if (guichet == null) {
-            return error("Agent or assigned counter not found",
-                    HttpStatus.FORBIDDEN);
+        Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
+        if (!isInService(ticket)) {
+            throw ApiException.badRequest("Ticket cannot be completed");
         }
 
-        Ticket ticket = ticketRepository.findById(numero).orElse(null);
-
-        if (ticket == null) {
-            return error("Ticket not found", HttpStatus.NOT_FOUND);
-        }
-
-        if (!ticketBelongsToGuichet(ticket, guichet)) {
-            return error("This ticket is not assigned to your counter",
-                    HttpStatus.FORBIDDEN);
-        }
-
-        if (!"APPELE".equals(ticket.getStatut())
-                && !"EN_PAUSE".equals(ticket.getStatut())) {
-            return error("Ticket cannot be completed",
-                    HttpStatus.BAD_REQUEST);
-        }
-
-        ticket.setStatut("TERMINE");
         ticket.setHeureFin(LocalDateTime.now());
-
-        ticketRepository.save(ticket);
-
-        return ResponseEntity.ok(Map.of(
-                "message", "Ticket completed successfully",
-                "numero", ticket.getNumero(),
-                "statut", ticket.getStatut()
-        ));
+        return changeStatus(ticket, "TERMINE", "Ticket completed successfully");
     }
 
     @PutMapping("/tickets/{numero}/transfer")
-    public ResponseEntity<?> transferTicket(
-            Authentication authentication,
+    public TicketTransferResponse transferTicket(
+            @AuthenticationPrincipal Utilisateur agent,
             @PathVariable String numero,
-            @RequestBody Map<String, String> request) {
+            @Valid @RequestBody TransferTicketRequest request) {
 
-        Guichet guichet = getAgentGuichet(authentication);
-
-        if (guichet == null) {
-            return error("Agent or assigned counter not found",
-                    HttpStatus.FORBIDDEN);
+        Ticket ticket = findCounterTicket(getAgentGuichet(agent), numero);
+        if (!isInService(ticket)) {
+            throw ApiException.badRequest("Ticket cannot be transferred");
         }
 
-        Ticket ticket = ticketRepository.findById(numero).orElse(null);
-
-        if (ticket == null) {
-            return error("Ticket not found", HttpStatus.NOT_FOUND);
-        }
-
-        if (!ticketBelongsToGuichet(ticket, guichet)) {
-            return error("This ticket is not assigned to your counter",
-                    HttpStatus.FORBIDDEN);
-        }
-
-        if (!"APPELE".equals(ticket.getStatut())
-                && !"EN_PAUSE".equals(ticket.getStatut())) {
-            return error("Ticket cannot be transferred",
-                    HttpStatus.BAD_REQUEST);
-        }
-
-        String newServiceId = request.get("idService");
-
-        if (newServiceId == null || newServiceId.isBlank()) {
-            return error("New service ID is required",
-                    HttpStatus.BAD_REQUEST);
-        }
-
-        Service newService =
-                serviceRepository.findById(newServiceId).orElse(null);
-
-        if (newService == null) {
-            return error("New service not found", HttpStatus.NOT_FOUND);
-        }
+        Service newService = serviceRepository.findById(request.idService())
+                .orElseThrow(() -> ApiException.notFound("New service not found"));
 
         ticket.setService(newService);
         ticket.setGuichet(null);
         ticket.setStatut("EN_ATTENTE");
         ticket.setHeureAppel(null);
         ticket.setHeureFin(null);
-        ticket.setTempsAttenteEstimee(
-                newService.getDureeMoyenneMinutes());
-
+        ticket.setTempsAttenteEstimee(newService.getDureeMoyenneMinutes());
         ticketRepository.save(ticket);
 
-        return ResponseEntity.ok(Map.of(
-                "message", "Ticket transferred successfully",
-                "numero", ticket.getNumero(),
-                "newService", newService.getNomService(),
-                "statut", ticket.getStatut()
-        ));
+        return new TicketTransferResponse("Ticket transferred successfully",
+                ticket.getNumero(), newService.getNomService(), ticket.getStatut());
+    }
+
+    private Guichet getAgentGuichet(Utilisateur agent) {
+        return guichetRepository.findByAgent_Id(agent.getId())
+                .orElseThrow(() -> ApiException.forbidden("Agent or assigned counter not found"));
+    }
+
+    // Le ticket doit être affecté au guichet de l'agent
+    private Ticket findCounterTicket(Guichet guichet, String numero) {
+        Ticket ticket = ticketRepository.findById(numero)
+                .orElseThrow(() -> ApiException.notFound("Ticket not found"));
+        if (ticket.getGuichet() == null
+                || !ticket.getGuichet().getIdGuichet().equals(guichet.getIdGuichet())) {
+            throw ApiException.forbidden("This ticket is not assigned to your counter");
+        }
+        return ticket;
+    }
+
+    private boolean isInService(Ticket ticket) {
+        return "APPELE".equals(ticket.getStatut()) || "EN_PAUSE".equals(ticket.getStatut());
+    }
+
+    private TicketStatusResponse changeStatus(Ticket ticket, String statut, String message) {
+        ticket.setStatut(statut);
+        ticketRepository.save(ticket);
+        return new TicketStatusResponse(message, ticket.getNumero(), statut);
     }
 }

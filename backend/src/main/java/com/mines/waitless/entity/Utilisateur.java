@@ -30,6 +30,8 @@ public abstract class Utilisateur {
     @Column(nullable = false)
     private String motDePasse;
 
+    public abstract Role getRole();
+
     public Utilisateur() {
     }
 
