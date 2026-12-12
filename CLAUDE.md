@@ -23,6 +23,13 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 3b (modèle de données + ADMIN initial) : faite et testée. EtapeParcours, TransfertGuichet, Notification, DocumentRequis existent mais aucune API ne les utilise encore. 
 - Phase 3c-1 (API admin) : faite et testée. CRUD services, procédures (étapes, documents requis), guichets, horaires (`/api/admin/...`), comptes AGENT et affectation au guichet. DELETE = désactivation (sauf horaires). Statuts guichet OPEN/CLOSED/PAUSED (OUVERT/FERME/PAUSE acceptés en entrée). Prochaine : phase 3c-2 (files par guichet, transfert, notifications, statistiques).
 
+## Règles de code
+- Suivre les concepts de `cours.document/RESUME.md` et l'architecture existante.
+- Code simple et lisible, niveau étudiant ingénieur ; toujours la solution la plus simple.
+- Pas de nouveau concept, librairie ou pattern sans l'expliquer et demander mon accord.
+- Ne pas réécrire du code qui fonctionne ; garder les décisions validées.
+- Pour chaque fonctionnalité : explication courte en français (ce que fait le code, pourquoi, comment, quel concept du cours).
+
 ## Règles
 - Travailler par petites étapes et s'arrêter après chaque étape demandée avec un court rapport.
 - Ne pas modifier les projets originaux (waitless-mines, waitless-flutter).
