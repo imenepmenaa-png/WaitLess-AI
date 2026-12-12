@@ -1,3 +1,4 @@
+import { provideRouter } from '@angular/router';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AgentDashboard } from './agent-dashboard';
 
@@ -8,6 +9,7 @@ describe('AgentDashboard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AgentDashboard],
+      providers: [provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AgentDashboard);

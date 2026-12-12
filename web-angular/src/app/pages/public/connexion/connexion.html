@@ -4,13 +4,16 @@
     <h3>Connexion</h3>
 
     <label>Email</label>
-    <input #email type="email" placeholder="ahmed@gmail.com" />
+    <input #email type="email" placeholder="prenom.nom@exemple.tn" />
 
     <label>Mot de passe</label>
-    <input #mdp type="password" placeholder="••••••••" />
+    <input #mdp type="password" placeholder="••••••••" (keyup.enter)="seConnecter(email.value, mdp.value)" />
 
-    <button (click)="seConnecter(email.value)">Se connecter</button>
-    <p>Pas de compte ? <a routerLink="/inscription">Créer un compte</a></p>
+    @if (erreur()) {
+    <p class="erreur" role="alert">{{ erreur() }}</p>
+    }
+
+    <button (click)="seConnecter(email.value, mdp.value)" [disabled]="enCours()">Se connecter</button>
     <a routerLink="/" class="back">← Retour à l'accueil</a>
   </div>
 </div>

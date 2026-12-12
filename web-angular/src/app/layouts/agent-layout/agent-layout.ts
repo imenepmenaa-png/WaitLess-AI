@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-agent-layout',
@@ -8,9 +9,9 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
   styleUrl: './agent-layout.scss'
 })
 export class AgentLayout {
-  constructor(private router: Router) {}
+  auth = inject(Auth);
 
   logout() {
-    this.router.navigate(['/connexion']);
+    this.auth.logout();
   }
 }

@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
-import { ClientLayout } from './layouts/client-layout/client-layout';
+import { roleGuard } from './services/role-guard';
 import { AgentLayout } from './layouts/agent-layout/agent-layout';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
-import { ClientDashboard } from './pages/client/client-dashboard/client-dashboard';
 import { AgentDashboard } from './pages/agent/agent-dashboard/agent-dashboard';
 import { AdminDashboard } from './pages/admin/admin-dashboard/admin-dashboard';
 import { AgentFile } from './pages/agent/agent-file/agent-file';
@@ -21,33 +20,11 @@ import { Statistiques } from './pages/admin/statistiques/statistiques';
 import { Parametres } from './pages/admin/parametres/parametres';
 import { Landing } from './pages/public/landing/landing';
 import { Connexion } from './pages/public/connexion/connexion';
-import { Inscription } from './pages/public/inscription/inscription';
-import { PrendreTicket } from './pages/client/prendre-ticket/prendre-ticket';
-import { MesTickets } from './pages/client/mes-tickets/mes-tickets';
-import { Smartvisit } from './pages/client/smartvisit/smartvisit';
-import { RendezVous } from './pages/client/rendez-vous/rendez-vous';
-import { Notifications } from './pages/client/notifications/notifications';
-import { Profil } from './pages/client/profil/profil';
-import { Voicedoc } from './pages/client/voicedoc/voicedoc';
 
 export const routes: Routes = [
   {
-    path: 'client',
-    component: ClientLayout,
-    children: [
-      { path: 'dashboard', component: ClientDashboard },
-      { path: 'prendre-ticket', component: PrendreTicket },
-      { path: 'tickets', component: MesTickets },
-      { path: 'rendez-vous', component: RendezVous },
-      { path: 'smartvisit', component: Smartvisit },
-      { path: 'voicedoc', component: Voicedoc },
-      { path: 'notifications', component: Notifications },
-      { path: 'profil', component: Profil },
-      { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
-    ]
-  },
-  {
     path: 'agent',
+    canActivate: [roleGuard('AGENT')],
     component: AgentLayout,
     children: [
       { path: 'dashboard', component: AgentDashboard },
@@ -61,6 +38,7 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
+    canActivate: [roleGuard('ADMIN')],
     component: AdminLayout,
     children: [
       { path: 'dashboard', component: AdminDashboard },
@@ -78,5 +56,5 @@ export const routes: Routes = [
   },
   { path: '', component: Landing },
   { path: 'connexion', component: Connexion },
-  { path: 'inscription', component: Inscription }
+  { path: '**', redirectTo: '' }
 ];

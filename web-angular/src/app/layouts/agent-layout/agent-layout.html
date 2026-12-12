@@ -13,7 +13,7 @@
       <a routerLink="/agent/profil" routerLinkActive="active">Mon profil</a>
     </nav>
     <div class="user">
-      <strong>Agent A</strong>
+      <strong>{{ auth.nom }}</strong>
       <small>Agent de guichet</small>
       <button class="logout" (click)="logout()">Se déconnecter</button>
     </div>  </aside>

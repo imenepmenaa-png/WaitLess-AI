@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { RouterOutlet, RouterLink, RouterLinkActive } from '@angular/router';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-admin-layout',
@@ -8,10 +9,9 @@ import { Router, RouterOutlet, RouterLink, RouterLinkActive } from '@angular/rou
   styleUrl: './admin-layout.scss'
 })
 export class AdminLayout {
-  constructor(private router: Router) {}
+  auth = inject(Auth);
 
   logout() {
-    // TEMPORAIRE : plus tard on supprimera aussi le JWT
-    this.router.navigate(['/connexion']);
+    this.auth.logout();
   }
 }
