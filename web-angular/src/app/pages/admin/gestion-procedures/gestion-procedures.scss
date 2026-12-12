@@ -1,14 +1,4 @@
-h1 { margin: 0 0 4px; } .sub { color: var(--texte-2); margin: 0 0 18px; }
-.card { margin-bottom: 16px; }
-h3 { margin: 0 0 12px; font-size: 16px; }
-small { color: var(--texte-2); display: block; }
-.form { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;
-  label { display: flex; flex-direction: column; font-size: 13px; color: var(--texte-2); gap: 6px; }
-  input { padding: 10px; border: 1px solid var(--bordure); border-radius: 10px; font-size: 14px; min-width: 220px; } }
-
-.msg { margin-top: 10px; color: var(--vert-fonce); font-weight: 600; }
-.liste { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; .card { margin-bottom: 0; } }
-.top { display: flex; justify-content: space-between; align-items: center; h3 { margin: 0; } }
-.etapes { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
-.step { background: var(--fond); color: var(--emeraude-carte); padding: 6px 12px; border-radius: 8px; font-size: 13px; b { background: var(--emeraude-carte); color: #fff; border-radius: 50%; display: inline-block; width: 20px; height: 20px; text-align: center; margin-right: 6px; font-size: 12px; } }
-
+h4 { margin: 20px 0 8px; font-family: var(--police-titre); }
+.ligne { margin-bottom: 10px; }
+.bas { margin-top: 20px; }
+.entete { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; h3 { margin: 0; } }

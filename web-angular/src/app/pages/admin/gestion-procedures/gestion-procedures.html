@@ -1,36 +1,105 @@
-<h1>Gestion des procédures</h1>
-<p class="sub">Une procédure passe par plusieurs étapes (guichets), dans l'ordre.</p>
+<div class="page-admin">
+  <h1>Gestion des procédures</h1>
+  <p class="sub">Une procédure appartient à un service et passe par des étapes, dans l'ordre.</p>
+  <app-alertes [etat]="etat" />
 
-<div class="card">
-  <h3>Nouvelle procédure</h3>
-  <div class="form">
-    <label>Nom
-      <input #nom type="text" placeholder="Duplicata carte grise" />
-    </label>
-    <label>Étapes (séparées par des virgules)
-      <input #etapes type="text" placeholder="Administration, Validation, Caisse" />
-    </label>
-    <label>Documents à fournir
-      <input #documents type="text" placeholder="CIN, justificatif" />
-    </label>
-    <button class="btn" (click)="ajouter(nom.value, etapes.value, documents.value); nom.value = ''; etapes.value = ''; documents.value = ''">Ajouter</button>
+  <div class="card">
+    <h3>{{ form().id ? 'Modifier la procédure' : 'Nouvelle procédure' }}</h3>
+    <div class="form">
+      <label>Nom
+        <input type="text" [value]="form().nom" (input)="form().nom = $any($event.target).value" />
+      </label>
+      <label>Service
+        <select (change)="form().serviceId = $any($event.target).value">
+          <option value="">Choisir…</option>
+          @for (s of services(); track s.idService) {
+          <option [value]="s.idService" [selected]="s.idService === form().serviceId">{{ s.nomService }}</option>
+          }
+        </select>
+      </label>
+      <label>Description
+        <input type="text" [value]="form().description" (input)="form().description = $any($event.target).value" />
+      </label>
+      <label>Durée estimée (min)
+        <input type="number" min="1" [value]="form().dureeEstimee ?? ''"
+          (input)="form().dureeEstimee = $any($event.target).valueAsNumber || null" />
+      </label>
+    </div>
+
+    <h4>Étapes</h4>
+    @for (e of form().etapes; track e; let i = $index) {
+    <div class="form ligne">
+      <span class="badge">{{ i + 1 }}</span>
+      <label>Libellé
+        <input type="text" [value]="e.libelle" (input)="e.libelle = $any($event.target).value" />
+      </label>
+      <label>Durée (min)
+        <input type="number" min="1" [value]="e.dureeEstimee ?? ''" (input)="e.dureeEstimee = $any($event.target).valueAsNumber || null" />
+      </label>
+      <label>Guichet
+        <select (change)="e.guichetId = +$any($event.target).value || null">
+          <option value="">Non précisé</option>
+          @for (g of guichets(); track g.idGuichet) {
+          <option [value]="g.idGuichet" [selected]="g.idGuichet === e.guichetId">{{ g.numero }}</option>
+          }
+        </select>
+      </label>
+      <button class="mini" (click)="monter(i)" [disabled]="i === 0">Monter</button>
+      <button class="mini danger" (click)="form().etapes.splice(i, 1)">Retirer</button>
+    </div>
+    }
+    <button class="mini" (click)="ajouterEtape()">+ Étape</button>
+
+    <h4>Documents requis</h4>
+    @for (d of form().documentsRequis; track d; let i = $index) {
+    <div class="form ligne">
+      <label>Nom
+        <input type="text" [value]="d.nom" (input)="d.nom = $any($event.target).value" />
+      </label>
+      <label>Description
+        <input type="text" [value]="d.description ?? ''" (input)="d.description = $any($event.target).value || null" />
+      </label>
+      <div class="cases">
+        <label><input type="checkbox" [checked]="d.obligatoire" (change)="d.obligatoire = !d.obligatoire" /> Obligatoire</label>
+        <label><input type="checkbox" [checked]="d.signatureRequise" (change)="d.signatureRequise = !d.signatureRequise" /> Signature</label>
+        <label><input type="checkbox" [checked]="d.cachetRequis" (change)="d.cachetRequis = !d.cachetRequis" /> Cachet</label>
+      </div>
+      <button class="mini danger" (click)="form().documentsRequis.splice(i, 1)">Retirer</button>
+    </div>
+    }
+    <button class="mini" (click)="ajouterDocument()">+ Document</button>
+
+    <div class="actions bas">
+      <button class="btn" (click)="enregistrer()" [disabled]="etat.enCours()">{{ form().id ? 'Enregistrer' : 'Ajouter la procédure' }}</button>
+      @if (form().id) { <button class="btn outline" (click)="annuler()">Annuler</button> }
+    </div>
   </div>
-  @if (message()) { <small class="msg">{{ message() }}</small> }
-</div>
 
-<div class="liste">
   @for (p of procedures(); track p.id) {
   <div class="card">
-    <div class="top">
-      <h3>{{ p.nom }}</h3>
-      <button class="mini danger" (click)="supprimer(p.id)">Supprimer</button>
+    <div class="entete">
+      <div>
+        <h3>{{ p.nom }}</h3>
+        <small class="vide">{{ nomService(p.serviceId) }}{{ p.dureeEstimee ? ' · ' + p.dureeEstimee + ' min' : '' }}</small>
+      </div>
+      <div class="actions">
+        <span class="st" [class.off]="!p.actif">{{ p.actif ? 'Active' : 'Désactivée' }}</span>
+        <button class="mini" (click)="modifier(p)">Modifier</button>
+        <button class="mini" [class.danger]="p.actif" (click)="basculer(p)" [disabled]="etat.enCours()">{{ p.actif ? 'Désactiver' : 'Activer' }}</button>
+      </div>
     </div>
-    <div class="etapes">
-      @for (e of p.etapes; track $index) {
-      <span class="step"><b>{{ $index + 1 }}</b> {{ e }}</span>
-      }
+    <div class="actions">
+      @for (e of p.etapes; track e.id; let i = $index) {
+      <span class="badge">{{ i + 1 }}. {{ e.libelle }}{{ numeroGuichet(e.guichetId) ? ' · ' + numeroGuichet(e.guichetId) : '' }}</span>
+      } @empty { <span class="vide">Aucune étape.</span> }
     </div>
-    <small>Documents : {{ p.documents || 'non précisés' }}</small>
+    <p class="vide">Documents :
+      @for (d of p.documentsRequis; track d.id; let dernier = $last) {
+      {{ d.nom }}{{ d.obligatoire ? '' : ' (facultatif)' }}{{ dernier ? '' : ',' }}
+      } @empty { aucun }
+    </p>
   </div>
+  } @empty {
+  @if (!etat.chargement()) { <p class="vide">Aucune procédure.</p> }
   }
 </div>

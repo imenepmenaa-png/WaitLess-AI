@@ -26,6 +26,7 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 3c-3 : faite et testée (25 tests). Statistiques du jour (GET /api/admin/statistics, temps en minutes, null sans données) et notification TURN_APPROACHING (une seule fois, 3 personnes ou moins devant, file par service).
 - Phase 4a : faite (web-angular). Connexion réelle ADMIN/AGENT, intercepteur JWT, guards par rôle, déconnexion, espace Client retiré ; build et 25 tests OK. Les pages admin/agent affichent encore des données simulées.
 - Phase 4b : faite (web-angular). Identité Le Rail dans styles.scss (variables, .btn .card .badge .logo .rail), page d'accueil = connexion, menus Admin/Agent ; build et 24 tests OK. La disposition « comptoir » (carte Au guichet, transfert, file en rail) reste à faire avec les vraies données.
+- Phase 4c : faite (web-angular). Pages admin branchées (services, guichets, procédures, horaires, agents, statistiques, tableau de bord) via AdminApi + EtatPage, testées avec le backend. Tickets, rendez-vous et paramètres : aucune API admin, affichés « pas encore disponible ». Pages agent encore simulées.
 
 ## Design
 L'identité visuelle validée est dans DESIGN.md (images dans docs/design/). Elle s'applique en Phase 4 (Angular) et en Phase 5 (Flutter), sans changer aucune fonctionnalité.

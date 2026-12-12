@@ -1,46 +1,47 @@
-<h1>Statistiques &amp; IA</h1>
-<p class="sub">Indicateurs de la semaine et prévisions d'affluence <span class="tag">Données fictives</span></p>
+<div class="page-admin">
+  <h1>Statistiques du jour</h1>
+  <p class="sub">Calculées à partir de la base de données.
+    <button class="mini" (click)="actualiser()" [disabled]="etat.chargement()">Actualiser</button></p>
+  <app-alertes [etat]="etat" />
 
-<div class="kpis">
-  @for (k of kpis; track k.label) {
-  <div class="card kpi">
-    <div class="dot" [style.background]="k.color"></div>
-    <div><strong>{{ k.value }}</strong><span>{{ k.label }}</span></div>
+  @if (stats(); as s) {
+  <div class="kpis">
+    <div class="card"><span>Tickets du jour</span><strong>{{ s.ticketsDuJour }}</strong></div>
+    <div class="card"><span>En attente</span><strong>{{ s.enAttente }}</strong></div>
+    <div class="card"><span>Terminés</span><strong>{{ s.termines }}</strong></div>
+    <div class="card"><span>Transferts</span><strong>{{ s.transferts }}</strong></div>
+    <div class="card"><span>Attente moyenne</span><strong>{{ minutes(s.tempsMoyenAttente) }}</strong></div>
+    <div class="card"><span>Traitement moyen</span><strong>{{ minutes(s.tempsMoyenTraitement) }}</strong></div>
+    <div class="card"><span>Guichets ouverts</span><strong>{{ s.guichetsActifs }}</strong></div>
+    <div class="card"><span>Clients inscrits</span><strong>{{ s.clients }}</strong></div>
   </div>
-  }
-</div>
 
-<div class="row">
   <div class="card">
-    <h3>Tickets par jour</h3>
-    <div class="bars">
-      @for (s of semaine; track s.jour) {
-      <div class="bar-col">
-        <small>{{ s.v }}</small>
-        <div class="bar" [style.height.px]="(s.v / max) * 150"></div>
-        <small>{{ s.jour }}</small>
-      </div>
+    <h3>Affluence par heure</h3>
+    @if (s.affluenceParHeure.length) {
+    <div class="barres">
+      @for (h of s.affluenceParHeure; track h.heure) {
+      <div><small>{{ h.tickets }}</small><i [style.height.px]="hauteur(h.tickets)"></i><small>{{ h.heure }}h</small></div>
       }
     </div>
+    } @else { <p class="vide">Aucun ticket aujourd'hui.</p> }
   </div>
 
   <div class="card">
-    <h3>Prévision d'affluence (IA)</h3>
-    @for (p of prevision; track p.h) {
-    <div class="prev">
-      <span>{{ p.h }}</span>
-      <div class="track"><div class="fill" [style.width.%]="p.pct"></div></div>
-      <b>{{ p.niveau }}</b>
-    </div>
-    }
+    <h3>Par service</h3>
+    <table>
+      <thead><tr><th>Service</th><th>Tickets</th><th>En attente</th><th>Terminés</th><th>Attente</th><th>Traitement</th></tr></thead>
+      <tbody>
+      @for (l of s.services; track l.idService) {
+      <tr>
+        <td><b>{{ l.nomService }}</b></td><td>{{ l.ticketsDuJour }}</td><td>{{ l.enAttente }}</td><td>{{ l.termines }}</td>
+        <td>{{ minutes(l.tempsMoyenAttente) }}</td><td>{{ minutes(l.tempsMoyenTraitement) }}</td>
+      </tr>
+      } @empty {
+      <tr><td colspan="6" class="vide">Aucun service.</td></tr>
+      }
+      </tbody>
+    </table>
   </div>
-</div>
-
-<div class="card">
-  <h3>Recommandations</h3>
-  <ul>
-    @for (r of recommandations; track r) {
-    <li>{{ r }}</li>
-    }
-  </ul>
+  }
 </div>

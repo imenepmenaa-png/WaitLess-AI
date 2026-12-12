@@ -1,30 +1,52 @@
-<h1>Gestion des services</h1>
-<p class="sub">Les étapes d'une procédure (Administration, Validation, Caisse...) <span class="tag">Données fictives</span></p>
+<div class="page-admin">
+  <h1>Gestion des services</h1>
+  <p class="sub">Les démarches proposées aux clients. Chaque service a sa file d'attente.</p>
+  <app-alertes [etat]="etat" />
 
-<div class="card form">
-  <label>Nom<input #nom type="text" placeholder="Ex : Contrôle" /></label>
-  <label>Description<input #desc type="text" placeholder="Ex : Contrôle technique" /></label>
-  <label>Durée moyenne (min)<input #duree type="number" min="1" value="10" /></label>
-  <button class="btn" (click)="ajouter(nom, desc, duree)">Ajouter</button>
-</div>
-@if (message()) { <p class="msg">{{ message() }}</p> }
+  <div class="card">
+    <h3>{{ form().idService ? 'Modifier le service' : 'Nouveau service' }}</h3>
+    <div class="form">
+      <label>Nom
+        <input type="text" [value]="form().nomService" (input)="form().nomService = $any($event.target).value" />
+      </label>
+      <label>Description
+        <input type="text" [value]="form().description" (input)="form().description = $any($event.target).value" />
+      </label>
+      <label>Durée moyenne (min)
+        <input type="number" min="1" [value]="form().dureeMoyenneMinutes ?? ''"
+          (input)="form().dureeMoyenneMinutes = $any($event.target).valueAsNumber || null" />
+      </label>
+      <label>Organisation
+        <select (change)="form().organisationId = +$any($event.target).value || null">
+          <option value="">Aucune</option>
+          @for (o of organisations(); track o.idOrganisation) {
+          <option [value]="o.idOrganisation" [selected]="o.idOrganisation === form().organisationId">{{ o.nom }}</option>
+          }
+        </select>
+      </label>
+      <button class="btn" (click)="enregistrer()" [disabled]="etat.enCours()">{{ form().idService ? 'Enregistrer' : 'Ajouter' }}</button>
+      @if (form().idService) { <button class="btn outline" (click)="annuler()">Annuler</button> }
+    </div>
+  </div>
 
-<div class="card">
-  <table>
-    <thead><tr><th>Service</th><th>Description</th><th>Durée moyenne</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    @for (s of services(); track s.id) {
-    <tr>
-      <td><b>{{ s.nom }}</b></td><td>{{ s.description }}</td><td>{{ s.duree }} min</td>
-      <td><span class="st" [class.off]="!s.actif">{{ s.actif ? 'Actif' : 'Désactivé' }}</span></td>
-      <td class="actions">
-        <button class="mini" (click)="basculer(s.id)">{{ s.actif ? 'Désactiver' : 'Activer' }}</button>
-        <button class="mini danger" (click)="supprimer(s.id)">Supprimer</button>
-      </td>
-    </tr>
-    } @empty {
-    <tr><td colspan="5" class="vide">Aucun service.</td></tr>
-    }
-    </tbody>
-  </table>
+  <div class="card">
+    <table>
+      <thead><tr><th>Service</th><th>Description</th><th>Durée moyenne</th><th>Statut</th><th></th></tr></thead>
+      <tbody>
+      @for (s of services(); track s.idService) {
+      <tr>
+        <td><b>{{ s.nomService }}</b></td><td>{{ s.description }}</td>
+        <td>{{ s.dureeMoyenneMinutes ? s.dureeMoyenneMinutes + ' min' : '—' }}</td>
+        <td><span class="st" [class.off]="!s.actif">{{ s.actif ? 'Actif' : 'Désactivé' }}</span></td>
+        <td class="actions">
+          <button class="mini" (click)="modifier(s)">Modifier</button>
+          <button class="mini" [class.danger]="s.actif" (click)="basculer(s)" [disabled]="etat.enCours()">{{ s.actif ? 'Désactiver' : 'Activer' }}</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr><td colspan="5" class="vide">{{ etat.chargement() ? '' : 'Aucun service.' }}</td></tr>
+      }
+      </tbody>
+    </table>
+  </div>
 </div>

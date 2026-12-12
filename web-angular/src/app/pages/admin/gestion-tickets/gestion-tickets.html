@@ -1,27 +1,5 @@
 <h1>Gestion des tickets</h1>
-<p class="sub">Tous les tickets du jour. <span class="tag">Données fictives</span></p>
-
 <div class="card">
-  <label class="filtre">Filtrer par statut
-    <select (change)="setFiltre($event)">
-      @for (s of statuts; track s) {
-      <option [value]="s">{{ s }}</option>
-      }
-    </select>
-  </label>
-
-  <table>
-    <thead><tr><th>Ticket</th><th>Client</th><th>Procédure</th><th>Étape</th><th>Heure</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    @for (t of liste(); track t.id) {
-    <tr>
-      <td><b>{{ t.numero }}</b></td><td>{{ t.client }}</td><td>{{ t.procedure }}</td><td>{{ t.etape }}</td><td>{{ t.heure }}</td>
-      <td><span class="st" [class.fini]="t.statut === 'Terminé'" [class.ann]="t.statut === 'Annulé'" [class.hold]="t.statut === 'Mis en attente'">{{ t.statut }}</span></td>
-      <td>@if (peutAnnuler(t.statut)) { <button class="mini" (click)="annuler(t.id)">Annuler</button> }</td>
-    </tr>
-    } @empty {
-    <tr><td colspan="7" class="vide">Aucun ticket pour ce statut.</td></tr>
-    }
-    </tbody>
-  </table>
+  <h3>Pas encore disponible</h3>
+  <p class="vide">Le backend ne fournit pas encore la liste des tickets à l'administrateur.</p>
 </div>

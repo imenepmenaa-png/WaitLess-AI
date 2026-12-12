@@ -121,3 +121,31 @@ input, select {
   b { width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--emeraude); }
   span { flex: 1; height: 2px; background: var(--vert-doux); }
 }
+
+/* Éléments communs des pages d'administration */
+h1 { margin: 0 0 4px; font-size: 26px; }
+h3 { margin: 0 0 12px; font-size: 17px; }
+.sub { color: var(--texte-2); margin: 0 0 18px; }
+.page-admin .card { margin-bottom: 16px; overflow-x: auto; }
+.page-admin table { width: 100%; border-collapse: collapse;
+  th { text-align: left; color: var(--texte-2); font-weight: 500; padding: 8px 6px; font-size: 13px; }
+  td { padding: 12px 6px; border-top: 1px solid var(--separateur); font-size: 14px; } }
+.form { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: var(--texte-2); }
+  input, select { padding: 0 12px; font-size: 14px; } }
+.cases { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0;
+  label { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+  input { min-height: auto; } }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vide { color: var(--texte-2); }
+.alerte { padding: 12px 16px; border-radius: var(--rayon-champ); margin-bottom: 16px; font-weight: 600;
+  &.ok { background: var(--vert-doux); color: var(--vert-fonce); }
+  &.erreur-api { background: #fee2e2; color: #b91c1c; } }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 16px;
+  .card { margin-bottom: 0; }
+  span { display: block; color: var(--texte-2); font-size: 13px; }
+  strong { font-family: var(--police-titre); font-size: 32px; letter-spacing: -0.04em; } }
+.barres { display: flex; align-items: flex-end; gap: 14px; height: 200px;
+  div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; }
+  i { width: 100%; max-width: 48px; background: var(--emeraude); border-radius: 8px 8px 0 0; }
+  small { color: var(--texte-2); } }

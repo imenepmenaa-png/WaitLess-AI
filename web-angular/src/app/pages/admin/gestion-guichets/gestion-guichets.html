@@ -1,45 +1,81 @@
-<h1>Gestion des guichets</h1>
-<p class="sub">Chaque guichet appartient à un service et a ses propres horaires de fermeture.</p>
+<div class="page-admin">
+  <h1>Gestion des guichets</h1>
+  <p class="sub">Un guichet traite les clients des services cochés.</p>
+  <app-alertes [etat]="etat" />
 
-<div class="card">
-  <h3>Nouveau guichet</h3>
-  <div class="form">
-    <label>Nom
-      <input #nom type="text" placeholder="Guichet 5" />
-    </label>
-    <label>Service
-      <select #service>
-        @for (s of services; track s) {
-        <option [value]="s">{{ s }}</option>
-        }
-      </select>
-    </label>
-    <label>Ouverture
-      <input #ouverture type="text" placeholder="08h00" />
-    </label>
-    <label>Fermeture
-      <input #fermeture type="text" placeholder="14h00" />
-    </label>
-    <button class="btn" (click)="ajouter(nom.value, service.value, ouverture.value, fermeture.value); nom.value = ''; ouverture.value = ''; fermeture.value = ''">Ajouter</button>
+  @if (!etat.chargement() && organisations().length === 0) {
+  <div class="card">
+    <h3>Créez d'abord une organisation</h3>
+    <div class="form">
+      <label>Nom <input #organisation type="text" /></label>
+      <button class="btn" (click)="creerOrganisation(organisation.value)" [disabled]="etat.enCours()">Ajouter</button>
+    </div>
   </div>
-  @if (message()) { <small class="msg">{{ message() }}</small> }
-</div>
+  }
 
-<div class="card">
-  <h3>Liste des guichets ({{ guichets().length }})</h3>
-  <table>
-    <thead><tr><th>Guichet</th><th>Service</th><th>Horaires</th><th>État</th><th></th></tr></thead>
-    <tbody>
-    @for (g of guichets(); track g.id) {
-    <tr>
-      <td><b>{{ g.nom }}</b></td><td>{{ g.service }}</td><td>{{ g.ouverture }} – {{ g.fermeture }}</td>
-      <td><span class="st" [class.off]="!g.ouvert">{{ g.ouvert ? 'Ouvert' : 'Fermé' }}</span></td>
-      <td class="actions">
-        <button class="mini" (click)="basculer(g.id)">{{ g.ouvert ? 'Fermer' : 'Ouvrir' }}</button>
-        <button class="mini danger" (click)="supprimer(g.id)">Supprimer</button>
-      </td>
-    </tr>
-    }
-    </tbody>
-  </table>
+  <div class="card">
+    <h3>{{ form().id ? 'Modifier le guichet' : 'Nouveau guichet' }}</h3>
+    <div class="form">
+      <label>Numéro
+        <input type="text" [value]="form().numero" (input)="form().numero = $any($event.target).value" />
+      </label>
+      <label>Organisation
+        <select (change)="form().organisationId = +$any($event.target).value || null">
+          <option value="">Choisir…</option>
+          @for (o of organisations(); track o.idOrganisation) {
+          <option [value]="o.idOrganisation" [selected]="o.idOrganisation === form().organisationId">{{ o.nom }}</option>
+          }
+        </select>
+      </label>
+      <label>État
+        <select (change)="form().statut = $any($event.target).value">
+          @for (s of statuts; track s.valeur) {
+          <option [value]="s.valeur" [selected]="s.valeur === form().statut">{{ s.libelle }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <div class="cases">
+      @for (s of services(); track s.idService) {
+      @if (s.actif || form().serviceIds.includes(s.idService)) {
+      <label><input type="checkbox" [checked]="form().serviceIds.includes(s.idService)" (change)="cocher(s.idService)" /> {{ s.nomService }}</label>
+      }
+      }
+    </div>
+    <div class="actions">
+      <button class="btn" (click)="enregistrer()" [disabled]="etat.enCours()">{{ form().id ? 'Enregistrer' : 'Ajouter' }}</button>
+      @if (form().id) { <button class="btn outline" (click)="annuler()">Annuler</button> }
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Guichet</th><th>Organisation</th><th>Services</th><th>État</th><th>Agent affecté</th><th></th></tr></thead>
+      <tbody>
+      @for (g of guichets(); track g.idGuichet) {
+      <tr>
+        <td><b>{{ g.numero }}</b></td><td>{{ g.organisation }}</td>
+        <td>
+          @for (id of g.serviceIds; track id) { <span class="badge">{{ nomService(id) }}</span> } @empty { <span class="vide">Aucun</span> }
+        </td>
+        <td><span class="st" [class.off]="!g.actif || g.statut !== 'OPEN'">{{ g.actif ? libelleStatut(g.statut) : 'Désactivé' }}</span></td>
+        <td>
+          <select #choix (change)="affecter(g, choix)" [disabled]="!g.actif || etat.enCours()" [attr.aria-label]="'Agent du guichet ' + g.numero">
+            <option value="">Aucun agent</option>
+            @for (a of agents(); track a.id) {
+            @if (a.actif) { <option [value]="a.id" [selected]="a.id === g.agent?.id">{{ a.nomComplet }}</option> }
+            }
+          </select>
+        </td>
+        <td class="actions">
+          <button class="mini" (click)="modifier(g)">Modifier</button>
+          <button class="mini" [class.danger]="g.actif" (click)="basculer(g)" [disabled]="etat.enCours()">{{ g.actif ? 'Désactiver' : 'Activer' }}</button>
+        </td>
+      </tr>
+      } @empty {
+      <tr><td colspan="6" class="vide">{{ etat.chargement() ? '' : 'Aucun guichet.' }}</td></tr>
+      }
+      </tbody>
+    </table>
+  </div>
 </div>

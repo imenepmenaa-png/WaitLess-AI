@@ -1,37 +1,65 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { Alertes } from '../../../components/alertes';
+import { AdminApi, Organisation, Service } from '../../../services/admin-api';
+import { EtatPage } from '../../../services/etat-page';
+
+const VIDE = () => ({
+  idService: '', nomService: '', description: '', dureeMoyenneMinutes: null as number | null,
+  priorite: null as number | null, organisationId: null as number | null,
+});
 
 @Component({
   selector: 'app-gestion-services',
-  imports: [],
-  templateUrl: './gestion-services.html',
-  styleUrl: './gestion-services.scss'
+  imports: [Alertes],
+  templateUrl: './gestion-services.html'
 })
-export class GestionServices {
-  services = signal([
-    { id: 1, nom: 'Administration', description: 'Dépôt et vérification du dossier', duree: 15, actif: true },
-    { id: 2, nom: 'Validation', description: 'Validation technique du dossier', duree: 10, actif: true },
-    { id: 3, nom: 'Caisse', description: 'Paiement des frais', duree: 10, actif: true }
-  ]);
-  prochainId = 4;
-  message = signal('');
+export class GestionServices implements OnInit {
+  private api = inject(AdminApi);
+  etat = new EtatPage();
 
-  ajouter(nom: HTMLInputElement, desc: HTMLInputElement, duree: HTMLInputElement) {
-    if (!nom.value.trim()) {
-      this.message.set('Le nom du service est obligatoire.');
+  services = signal<Service[]>([]);
+  organisations = signal<Organisation[]>([]);
+  // idService vide = création, sinon modification
+  form = signal(VIDE());
+
+  ngOnInit() {
+    this.charger();
+  }
+
+  charger() {
+    // forkJoin : attend les deux réponses
+    this.etat.charger(forkJoin([this.api.services(), this.api.organisations()]), ([services, organisations]) => {
+      this.services.set(services);
+      this.organisations.set(organisations);
+    });
+  }
+
+  modifier(s: Service) {
+    this.form.set({ ...s, description: s.description ?? '' });
+  }
+
+  annuler() {
+    this.form.set(VIDE());
+  }
+
+  enregistrer() {
+    const { idService, ...champs } = this.form();
+    if (!champs.nomService.trim()) {
+      this.etat.erreur.set('Le nom du service est obligatoire.');
       return;
     }
-    const d = Math.max(1, +duree.value || 10);
-    this.services.update(l => [...l, { id: this.prochainId++, nom: nom.value.trim(), description: desc.value.trim(), duree: d, actif: true }]);
-    nom.value = ''; desc.value = ''; duree.value = '10';
-    this.message.set('Service ajouté.');
+    const requete = idService ? this.api.modifierService(idService, champs) : this.api.creerService(champs);
+    this.etat.envoyer(requete, idService ? 'Service modifié.' : 'Service ajouté.', () => {
+      this.annuler();
+      this.charger();
+    });
   }
 
-  basculer(id: number) {
-    this.services.update(l => l.map(s => s.id === id ? { ...s, actif: !s.actif } : s));
-  }
-
-  supprimer(id: number) {
-    this.services.update(l => l.filter(s => s.id !== id));
-    this.message.set('Service supprimé.');
+  basculer(s: Service) {
+    if (s.actif && !confirm(`Désactiver le service « ${s.nomService} » ?`)) return;
+    const requete = s.actif ? this.api.desactiverService(s.idService)
+      : this.api.modifierService(s.idService, { ...s, actif: true });
+    this.etat.envoyer(requete, s.actif ? 'Service désactivé.' : 'Service réactivé.', () => this.charger());
   }
 }

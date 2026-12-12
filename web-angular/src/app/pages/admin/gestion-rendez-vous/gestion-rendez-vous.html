@@ -1,27 +1,5 @@
 <h1>Gestion des rendez-vous</h1>
-<p class="sub">Tous les rendez-vous pris par les clients.</p>
-
 <div class="card">
-  <label class="filtre">Filtrer par statut
-    <select (change)="setFiltre($event)">
-      @for (s of statuts; track s) {
-      <option [value]="s">{{ s }}</option>
-      }
-    </select>
-  </label>
-
-  <table>
-    <thead><tr><th>Client</th><th>Procédure</th><th>Date</th><th>Heure</th><th>Statut</th><th></th></tr></thead>
-    <tbody>
-    @for (r of filtres(); track r.id) {
-    <tr>
-      <td><b>{{ r.client }}</b></td><td>{{ r.procedure }}</td><td>{{ r.date }}</td><td>{{ r.heure }}</td>
-      <td><span class="st" [class.fini]="r.statut === 'Terminé'" [class.ann]="r.statut === 'Annulé'" [class.abs]="r.statut === 'Absent'">{{ r.statut }}</span></td>
-      <td>@if (r.statut === 'Confirmé') { <button class="mini" (click)="annuler(r.id)">Annuler</button> }</td>
-    </tr>
-    } @empty {
-    <tr><td colspan="6" class="vide">Aucun rendez-vous pour ce statut.</td></tr>
-    }
-    </tbody>
-  </table>
+  <h3>Pas encore disponible</h3>
+  <p class="vide">Le backend ne fournit pas encore les rendez-vous à l'administrateur.</p>
 </div>

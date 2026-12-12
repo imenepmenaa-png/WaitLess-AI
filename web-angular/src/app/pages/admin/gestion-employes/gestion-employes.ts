@@ -1,36 +1,66 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { Alertes } from '../../../components/alertes';
+import { AdminApi, Agent, Guichet } from '../../../services/admin-api';
+import { EtatPage } from '../../../services/etat-page';
+
+const VIDE = () => ({ id: null as number | null, nomComplet: '', email: '', matricule: '', motDePasse: '' });
 
 @Component({
   selector: 'app-gestion-employes',
-  imports: [],
-  templateUrl: './gestion-employes.html',
-  styleUrl: './gestion-employes.scss'
+  imports: [Alertes],
+  templateUrl: './gestion-employes.html'
 })
-export class GestionEmployes {
-  guichets = ['Guichet 1', 'Guichet 2', 'Guichet 3', 'Guichet 4'];
+export class GestionEmployes implements OnInit {
+  private api = inject(AdminApi);
+  etat = new EtatPage();
 
-  employes = signal([
-    { id: 1, nom: 'Agent A', email: 'agent@gmail.com', guichet: 'Guichet 2', actif: true },
-    { id: 2, nom: 'Agent B', email: 'agentb@gmail.com', guichet: 'Guichet 3', actif: true },
-    { id: 3, nom: 'Agent C', email: 'agentc@gmail.com', guichet: 'Guichet 4', actif: false }
-  ]);
+  agents = signal<Agent[]>([]);
+  guichets = signal<Guichet[]>([]);
+  form = signal(VIDE());
 
-  message = signal('');
+  ngOnInit() {
+    this.charger();
+  }
 
-  ajouter(nom: string, email: string, guichet: string) {
-    if (!nom.trim() || !email.trim()) {
-      this.message.set('Le nom et l\'email sont obligatoires.');
+  charger() {
+    this.etat.charger(forkJoin([this.api.agents(), this.api.guichets()]), ([agents, guichets]) => {
+      this.agents.set(agents);
+      this.guichets.set(guichets);
+    });
+  }
+
+  numeroGuichet(id: number | null) {
+    return this.guichets().find(g => g.idGuichet === id)?.numero ?? '—';
+  }
+
+  modifier(a: Agent) {
+    this.form.set({ id: a.id, nomComplet: a.nomComplet, email: a.email, matricule: a.matricule ?? '', motDePasse: '' });
+  }
+
+  annuler() {
+    this.form.set(VIDE());
+  }
+
+  enregistrer() {
+    const { id, motDePasse, ...champs } = this.form();
+    if (!champs.nomComplet.trim() || !champs.email.trim() || (!id && !motDePasse)) {
+      this.etat.erreur.set('Le nom, l\'email et le mot de passe (à la création) sont obligatoires.');
       return;
     }
-    this.employes.update(l => [...l, { id: Date.now(), nom: nom.trim(), email: email.trim(), guichet, actif: true }]);
-    this.message.set(`Employé ${nom.trim()} ajouté.`);
+    // Mot de passe vide en modification : l'ancien est conservé
+    const demande = { ...champs, ...(motDePasse ? { motDePasse } : {}) };
+    const requete = id ? this.api.modifierAgent(id, demande) : this.api.creerAgent(demande);
+    this.etat.envoyer(requete, id ? 'Agent modifié.' : 'Agent ajouté.', () => {
+      this.annuler();
+      this.charger();
+    });
   }
 
-  basculer(id: number) {
-    this.employes.update(l => l.map(e => e.id === id ? { ...e, actif: !e.actif } : e));
-  }
-
-  supprimer(id: number) {
-    this.employes.update(l => l.filter(e => e.id !== id));
+  basculer(a: Agent) {
+    if (a.actif && !confirm(`Désactiver le compte de ${a.nomComplet} ?`)) return;
+    const requete = a.actif ? this.api.desactiverAgent(a.id)
+      : this.api.modifierAgent(a.id, { nomComplet: a.nomComplet, email: a.email, matricule: a.matricule, actif: true });
+    this.etat.envoyer(requete, a.actif ? 'Compte désactivé.' : 'Compte réactivé.', () => this.charger());
   }
 }

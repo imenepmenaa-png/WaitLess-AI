@@ -1,34 +1,77 @@
-import { Component, computed, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { Alertes } from '../../../components/alertes';
+import { AdminApi, Horaire, Service } from '../../../services/admin-api';
+import { EtatPage } from '../../../services/etat-page';
+
+const JOURS = [
+  { valeur: 'MONDAY', libelle: 'Lundi' }, { valeur: 'TUESDAY', libelle: 'Mardi' },
+  { valeur: 'WEDNESDAY', libelle: 'Mercredi' }, { valeur: 'THURSDAY', libelle: 'Jeudi' },
+  { valeur: 'FRIDAY', libelle: 'Vendredi' }, { valeur: 'SATURDAY', libelle: 'Samedi' },
+  { valeur: 'SUNDAY', libelle: 'Dimanche' },
+];
+
+const VIDE = () => ({ id: null as number | null, serviceId: '', jour: 'MONDAY', heureDebut: '', heureFin: '' });
 
 @Component({
   selector: 'app-gestion-horaires',
-  imports: [],
-  templateUrl: './gestion-horaires.html',
-  styleUrl: './gestion-horaires.scss'
+  imports: [Alertes],
+  templateUrl: './gestion-horaires.html'
 })
-export class GestionHoraires {
-  guichets = signal([
-    { id: 1, nom: 'Guichet 1', service: 'Administration', ouverture: '08:00', fermeture: '14:00', ouvert: true },
-    { id: 2, nom: 'Guichet 2', service: 'Administration', ouverture: '08:00', fermeture: '14:00', ouvert: true },
-    { id: 3, nom: 'Guichet 3', service: 'Validation', ouverture: '08:00', fermeture: '13:30', ouvert: true },
-    { id: 4, nom: 'Guichet 4', service: 'Caisse', ouverture: '08:00', fermeture: '12:00', ouvert: true }
-  ]);
-  message = signal('');
+export class GestionHoraires implements OnInit {
+  private api = inject(AdminApi);
+  etat = new EtatPage();
+  jours = JOURS;
 
-  // Le guichet qui ferme en premier décide si la visite est possible (SmartVisit AI)
-  limitant = computed(() => {
-    const ouverts = this.guichets().filter(g => g.ouvert);
-    return ouverts.length ? ouverts.reduce((a, b) => (b.fermeture < a.fermeture ? b : a)) : null;
-  });
+  horaires = signal<Horaire[]>([]);
+  services = signal<Service[]>([]);
+  form = signal(VIDE());
 
-  setHeure(id: number, champ: 'ouverture' | 'fermeture', e: Event) {
-    const valeur = (e.target as HTMLInputElement).value;
-    this.guichets.update(l => l.map(g => g.id === id ? { ...g, [champ]: valeur } : g));
-    this.message.set('');
+  ngOnInit() {
+    this.charger();
+  }
+
+  charger() {
+    this.etat.charger(forkJoin([this.api.horaires(), this.api.services()]), ([horaires, services]) => {
+      // Tri par service, puis jour de la semaine, puis heure
+      const rang = (jour: string) => JOURS.findIndex(j => j.valeur === jour);
+      this.horaires.set(horaires.sort((a, b) =>
+        a.serviceId.localeCompare(b.serviceId) || rang(a.jour) - rang(b.jour) || a.heureDebut.localeCompare(b.heureDebut)));
+      this.services.set(services);
+    });
+  }
+
+  nomService(id: string) {
+    return this.services().find(s => s.idService === id)?.nomService ?? id;
+  }
+
+  libelleJour(jour: string) {
+    return JOURS.find(j => j.valeur === jour)?.libelle ?? jour;
+  }
+
+  modifier(h: Horaire) {
+    this.form.set({ ...h, heureDebut: h.heureDebut.slice(0, 5), heureFin: h.heureFin.slice(0, 5) });
+  }
+
+  annuler() {
+    this.form.set(VIDE());
   }
 
   enregistrer() {
-    // TEMPORAIRE : plus tard on enverra les horaires au backend
-    this.message.set('Horaires enregistrés.');
+    const { id, ...demande } = this.form();
+    if (!demande.serviceId || !demande.heureDebut || !demande.heureFin) {
+      this.etat.erreur.set('Choisissez le service, l\'heure de début et l\'heure de fin.');
+      return;
+    }
+    const requete = id ? this.api.modifierHoraire(id, demande) : this.api.creerHoraire(demande);
+    this.etat.envoyer(requete, id ? 'Horaire modifié.' : 'Horaire ajouté.', () => {
+      this.annuler();
+      this.charger();
+    });
+  }
+
+  supprimer(h: Horaire) {
+    if (!confirm(`Supprimer l'horaire du ${this.libelleJour(h.jour).toLowerCase()} ?`)) return;
+    this.etat.envoyer(this.api.supprimerHoraire(h.id), 'Horaire supprimé.', () => this.charger());
   }
 }

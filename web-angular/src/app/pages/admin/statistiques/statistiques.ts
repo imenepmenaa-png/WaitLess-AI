@@ -1,37 +1,34 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { Alertes } from '../../../components/alertes';
+import { AdminApi, Statistiques as Donnees } from '../../../services/admin-api';
+import { EtatPage } from '../../../services/etat-page';
 
 @Component({
   selector: 'app-statistiques',
-  imports: [],
-  templateUrl: './statistiques.html',
-  styleUrl: './statistiques.scss'
+  imports: [Alertes],
+  templateUrl: './statistiques.html'
 })
-export class Statistiques {
-  kpis = [
-    { value: '1 248', label: 'Tickets aujourd\'hui', color: '#00684B' },
-    { value: '24 min', label: 'Attente moyenne', color: '#009B70' },
-    { value: '4 %', label: 'Taux de non-présentation', color: '#009B70' },
-    { value: '87 %', label: 'Visites SmartVisit « possible »', color: '#00684B' }
-  ];
+export class Statistiques implements OnInit {
+  private api = inject(AdminApi);
+  etat = new EtatPage();
+  stats = signal<Donnees | null>(null);
 
-  semaine = [
-    { jour: 'Lun', v: 1180 }, { jour: 'Mar', v: 1248 }, { jour: 'Mer', v: 1090 },
-    { jour: 'Jeu', v: 1320 }, { jour: 'Ven', v: 980 }
-  ];
+  ngOnInit() {
+    this.actualiser();
+  }
 
-  max = Math.max(...this.semaine.map(s => s.v));
+  actualiser() {
+    this.etat.erreur.set('');
+    this.etat.charger(this.api.statistiques(), donnees => this.stats.set(donnees));
+  }
 
-  prevision = [
-    { h: '9h', niveau: 'Moyenne', pct: 55 },
-    { h: '10h', niveau: 'Forte', pct: 85 },
-    { h: '11h', niveau: 'Très forte', pct: 100 },
-    { h: '12h', niveau: 'Forte', pct: 90 },
-    { h: '13h', niveau: 'Moyenne', pct: 60 }
-  ];
+  // null = aucune donnée : on ne l'affiche pas comme un zéro
+  minutes(valeur: number | null) {
+    return valeur === null ? '—' : `${valeur} min`;
+  }
 
-  recommandations = [
-    'Ouvrir un guichet supplémentaire entre 10h et 12h.',
-    'La Caisse ferme à 12h : c\'est le guichet limitant pour la plupart des démarches.',
-    'Envoyer un rappel aux clients ayant un rendez-vous, pour réduire les non-présentations.'
-  ];
+  hauteur(tickets: number) {
+    const max = Math.max(...this.stats()!.affluenceParHeure.map(h => h.tickets));
+    return (tickets / max) * 150;
+  }
 }

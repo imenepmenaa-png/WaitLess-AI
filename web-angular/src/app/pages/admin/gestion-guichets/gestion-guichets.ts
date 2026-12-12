@@ -1,40 +1,109 @@
-import { Component, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { forkJoin } from 'rxjs';
+import { Alertes } from '../../../components/alertes';
+import { AdminApi, Agent, Guichet, Organisation, Service, StatutGuichet } from '../../../services/admin-api';
+import { EtatPage } from '../../../services/etat-page';
+
+const VIDE = () => ({
+  id: null as number | null, numero: '', organisationId: null as number | null,
+  statut: 'CLOSED' as StatutGuichet, serviceIds: [] as string[],
+});
 
 @Component({
   selector: 'app-gestion-guichets',
-  imports: [],
-  templateUrl: './gestion-guichets.html',
-  styleUrl: './gestion-guichets.scss'
+  imports: [Alertes],
+  templateUrl: './gestion-guichets.html'
 })
-export class GestionGuichets {
-  services = ['Administration', 'Validation', 'Caisse'];
+export class GestionGuichets implements OnInit {
+  private api = inject(AdminApi);
+  etat = new EtatPage();
 
-  guichets = signal([
-    { id: 1, nom: 'Guichet 1', service: 'Administration', ouverture: '08h00', fermeture: '14h00', ouvert: true },
-    { id: 2, nom: 'Guichet 2', service: 'Administration', ouverture: '08h00', fermeture: '14h00', ouvert: true },
-    { id: 3, nom: 'Guichet 3', service: 'Validation', ouverture: '08h00', fermeture: '13h30', ouvert: true },
-    { id: 4, nom: 'Guichet 4', service: 'Caisse', ouverture: '08h00', fermeture: '12h00', ouvert: false }
-  ]);
+  guichets = signal<Guichet[]>([]);
+  agents = signal<Agent[]>([]);
+  services = signal<Service[]>([]);
+  organisations = signal<Organisation[]>([]);
+  form = signal(VIDE());
 
-  message = signal('');
+  statuts: { valeur: StatutGuichet; libelle: string }[] = [
+    { valeur: 'OPEN', libelle: 'Ouvert' },
+    { valeur: 'PAUSED', libelle: 'En pause' },
+    { valeur: 'CLOSED', libelle: 'Fermé' },
+  ];
 
-  ajouter(nom: string, service: string, ouverture: string, fermeture: string) {
-    if (!nom.trim()) {
-      this.message.set('Le nom du guichet est obligatoire.');
+  ngOnInit() {
+    this.charger();
+  }
+
+  charger() {
+    const tout = forkJoin({
+      guichets: this.api.guichets(), agents: this.api.agents(),
+      services: this.api.services(), organisations: this.api.organisations(),
+    });
+    this.etat.charger(tout, donnees => {
+      this.guichets.set(donnees.guichets);
+      this.agents.set(donnees.agents);
+      this.services.set(donnees.services);
+      this.organisations.set(donnees.organisations);
+      // Une seule organisation : on la choisit d'office
+      if (donnees.organisations.length === 1) this.form().organisationId ??= donnees.organisations[0].idOrganisation;
+    });
+  }
+
+  libelleStatut(statut: StatutGuichet) {
+    return this.statuts.find(s => s.valeur === statut)?.libelle ?? statut;
+  }
+
+  nomService(id: string) {
+    return this.services().find(s => s.idService === id)?.nomService ?? id;
+  }
+
+  cocher(id: string) {
+    const ids = this.form().serviceIds;
+    this.form().serviceIds = ids.includes(id) ? ids.filter(i => i !== id) : [...ids, id];
+  }
+
+  modifier(g: Guichet) {
+    this.form.set({
+      id: g.idGuichet, numero: g.numero, organisationId: g.organisationId,
+      statut: g.statut, serviceIds: [...g.serviceIds],
+    });
+  }
+
+  annuler() {
+    this.form.set(VIDE());
+  }
+
+  creerOrganisation(nom: string) {
+    if (!nom.trim()) return;
+    this.etat.envoyer(this.api.creerOrganisation(nom.trim()), 'Organisation ajoutée.', () => this.charger());
+  }
+
+  enregistrer() {
+    const { id, numero, organisationId, statut, serviceIds } = this.form();
+    if (!numero.trim() || !organisationId) {
+      this.etat.erreur.set("Le numéro et l'organisation sont obligatoires.");
       return;
     }
-    this.guichets.update(l => [...l, {
-      id: Date.now(), nom: nom.trim(), service,
-      ouverture: ouverture || '08h00', fermeture: fermeture || '14h00', ouvert: true
-    }]);
-    this.message.set(`${nom.trim()} ajouté.`);
+    const demande = { numero: numero.trim(), organisationId, statut, serviceIds };
+    const requete = id ? this.api.modifierGuichet(id, demande) : this.api.creerGuichet(demande);
+    this.etat.envoyer(requete, id ? 'Guichet modifié.' : 'Guichet ajouté.', () => {
+      this.annuler();
+      this.charger();
+    });
   }
 
-  basculer(id: number) {
-    this.guichets.update(l => l.map(g => g.id === id ? { ...g, ouvert: !g.ouvert } : g));
+  basculer(g: Guichet) {
+    if (g.actif && !confirm(`Désactiver le guichet ${g.numero} ? Son agent sera libéré.`)) return;
+    const requete = g.actif ? this.api.desactiverGuichet(g.idGuichet)
+      : this.api.modifierGuichet(g.idGuichet, { numero: g.numero, organisationId: g.organisationId, actif: true });
+    this.etat.envoyer(requete, g.actif ? 'Guichet désactivé.' : 'Guichet réactivé.', () => this.charger());
   }
 
-  supprimer(id: number) {
-    this.guichets.update(l => l.filter(g => g.id !== id));
+  affecter(g: Guichet, choix: HTMLSelectElement) {
+    const agentId = +choix.value;
+    const requete = agentId ? this.api.affecterAgent(g.idGuichet, agentId) : this.api.retirerAgent(g.idGuichet);
+    // En cas de refus, la liste doit revenir à l'agent actuel
+    choix.value = String(g.agent?.id ?? '');
+    this.etat.envoyer(requete, agentId ? 'Agent affecté.' : 'Agent retiré.', () => this.charger());
   }
 }
