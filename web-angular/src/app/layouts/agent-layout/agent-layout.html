@@ -1,7 +1,7 @@
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
-      <h2>WaitLess <span>AI</span></h2>
+      <div class="logo"><i></i><i></i><b></b>WaitLess <em>AI</em></div>
       <small>Service des Mines · Tunisie</small>
     </div>
     <nav>
@@ -15,7 +15,7 @@
     <div class="user">
       <strong>{{ auth.nom }}</strong>
       <small>Agent de guichet</small>
-      <button class="logout" (click)="logout()">Se déconnecter</button>
+      <button class="btn outline logout" (click)="logout()">Se déconnecter</button>
     </div>  </aside>
   <main class="content"><router-outlet /></main>
 </div>

@@ -1,7 +1,9 @@
 <div class="page">
-  <div class="box">
-    <h2>WaitLess <span>AI</span></h2>
-    <h3>Connexion</h3>
+  <div class="card box">
+    <div class="logo"><i></i><i></i><b></b>WaitLess <em>AI</em></div>
+    <h1>Connexion</h1>
+    <p class="sous-titre">Espace agent et administrateur</p>
+    <div class="rail" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><span></span></div>
 
     <label>Email</label>
     <input #email type="email" placeholder="prenom.nom@exemple.tn" />
@@ -13,7 +15,6 @@
     <p class="erreur" role="alert">{{ erreur() }}</p>
     }
 
-    <button (click)="seConnecter(email.value, mdp.value)" [disabled]="enCours()">Se connecter</button>
-    <a routerLink="/" class="back">← Retour à l'accueil</a>
+    <button class="btn" (click)="seConnecter(email.value, mdp.value)" [disabled]="enCours()">Se connecter</button>
   </div>
 </div>

@@ -11,14 +11,14 @@ La file d'attente est dessinée comme un **rail de points** : chaque point gris 
 |---|---|
 | Fond | `#F7F8F5` (ivoire) |
 | Cartes / surfaces | `#FFFFFF` |
-| Action (boutons, anneau, éléments actifs) | `#009B70` (émeraude) |
+| Anneau et éléments sans texte | `#009B70` (émeraude) |
 | Zones, badges, fonds d'icônes | `#DDF5EA` (vert doux) |
 | Texte principal | `#202522` |
 | Texte vert (petit texte) | `#00845F` · très foncé `#00684B` · sur vert doux `#1D3A2E` |
 | Texte secondaire | `#5E6762` |
 | Décor, points du rail | `#A5ADA8`, `#CBD1CD` |
 | Séparateurs | `#EDF0EC`, bordures `#E3E7E2` |
-| Grande carte émeraude avec texte blanc (web) | `#00835F` |
+| Toute surface avec texte blanc (boutons, élément actif, carte émeraude) | `#00835F` |
 
 ## Typographie (sans-serif uniquement)
 - **Sora** (700–800) : numéros de tickets, chiffres, titres. Interlettrage serré (`letter-spacing: -0.03em` à `-0.05em`). Format des tickets : `A-024`.
@@ -37,7 +37,7 @@ La file d'attente est dessinée comme un **rail de points** : chaque point gris 
 - **Rail** : points 7–11 px + anneau émeraude (bordure 3–4 px) + ligne vert doux.
 - **Parcours** : 4 segments horizontaux (accueil) ou ligne verticale avec pastilles (suivi).
 - **Badge statut** : pilule vert doux, texte `#00684B`, gras.
-- **Bouton principal** : émeraude, texte blanc ; secondaire : blanc avec bordure `#D6DBD5` ; sombre `#202522` pour confirmer.
+- **Bouton principal** : fond `#00835F`, texte blanc ; secondaire : blanc avec bordure `#D6DBD5` ; sombre `#202522` pour confirmer.
 - **Tuile service** : carte blanche, icône dans un carré arrondi vert doux.
 - **Icônes** : traits simples (style Lucide), jamais d'emoji, pas de mascotte robot.
 - **Logo** : 2 points gris + anneau émeraude, texte « WaitLess **AI** » en Sora.

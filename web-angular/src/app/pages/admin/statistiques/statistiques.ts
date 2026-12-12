@@ -8,10 +8,10 @@ import { Component } from '@angular/core';
 })
 export class Statistiques {
   kpis = [
-    { value: '1 248', label: 'Tickets aujourd\'hui', color: '#1e3a8a' },
-    { value: '24 min', label: 'Attente moyenne', color: '#0d9488' },
-    { value: '4 %', label: 'Taux de non-présentation', color: '#f59e0b' },
-    { value: '87 %', label: 'Visites SmartVisit « possible »', color: '#16a34a' }
+    { value: '1 248', label: 'Tickets aujourd\'hui', color: '#00684B' },
+    { value: '24 min', label: 'Attente moyenne', color: '#009B70' },
+    { value: '4 %', label: 'Taux de non-présentation', color: '#009B70' },
+    { value: '87 %', label: 'Visites SmartVisit « possible »', color: '#00684B' }
   ];
 
   semaine = [

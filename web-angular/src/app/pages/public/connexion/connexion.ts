@@ -1,11 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { Auth } from '../../../services/auth';
 
 @Component({
   selector: 'app-connexion',
-  imports: [RouterLink],
+  imports: [],
   templateUrl: './connexion.html',
   styleUrl: './connexion.scss'
 })

@@ -1,7 +1,123 @@
+/* Identité « Le Rail » (docs/design/DESIGN.md) : couleurs et composants communs */
+
+:root {
+  --fond: #F7F8F5;
+  --surface: #FFFFFF;
+  --emeraude: #009B70;
+  --emeraude-carte: #00835F;
+  --vert-doux: #DDF5EA;
+  --vert-texte: #00845F;
+  --vert-fonce: #00684B;
+  --sur-vert-doux: #1D3A2E;
+  --texte: #202522;
+  --texte-2: #5E6762;
+  --decor: #A5ADA8;
+  --decor-clair: #CBD1CD;
+  --separateur: #EDF0EC;
+  --bordure: #E3E7E2;
+  --bordure-bouton: #D6DBD5;
+
+  --rayon-grand: 28px;
+  --rayon-moyen: 20px;
+  --rayon-champ: 14px;
+  --pilule: 999px;
+  --ombre: 0 14px 34px rgba(0, 80, 56, 0.08);
+
+  --police-titre: 'Sora', sans-serif;
+  --police-texte: 'Figtree', sans-serif;
+}
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
-  font-family: 'Segoe UI', Arial, sans-serif;
-  background: #eef2fb;
-  color: #0f1b3d;
+  font-family: var(--police-texte);
+  font-size: 15px;
+  background: var(--fond);
+  color: var(--texte);
+}
+
+h1, h2, h3 { font-family: var(--police-titre); font-weight: 700; letter-spacing: -0.03em; }
+
+button, input, select, textarea { font-family: inherit; }
+
+input, select {
+  min-height: 44px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-champ);
+  background: var(--fond);
+  color: var(--texte);
+}
+
+:focus-visible { outline: 2px solid var(--emeraude); outline-offset: 2px; }
+
+/* Carte */
+.card { background: var(--surface); border-radius: var(--rayon-moyen); padding: 22px; }
+
+/* Boutons : principal, .outline (secondaire), .dark (confirmer) */
+.btn {
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid var(--emeraude-carte);
+  border-radius: var(--pilule);
+  background: var(--emeraude-carte);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+
+  &.outline { background: var(--surface); border-color: var(--bordure-bouton); color: var(--texte); }
+  &.blue { color: var(--vert-texte); border-color: var(--emeraude); } /* ancien nom : action de transfert */
+  &.dark { background: var(--texte); border-color: var(--texte); }
+  &:disabled { opacity: 0.6; cursor: default; }
+}
+
+/* Petit bouton de tableau */
+.mini {
+  min-height: 36px;
+  padding: 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--bordure-bouton);
+  border-radius: var(--pilule);
+  color: var(--texte);
+  cursor: pointer;
+
+  &.danger { color: #b91c1c; border-color: #fca5a5; }
+}
+
+/* Badge de statut ; .off, .hold, .tag : version neutre */
+.badge, .st, .tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--pilule);
+  background: var(--vert-doux);
+  color: var(--vert-fonce);
+  font-size: 12px;
+  font-weight: 700;
+}
+.tag, .st.off, .st.hold { background: var(--separateur); color: var(--texte-2); }
+
+/* Logo : deux points gris et l'anneau émeraude */
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--police-titre);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.04em;
+
+  i { width: 8px; height: 8px; border-radius: 50%; background: var(--decor); align-self: center; }
+  b { width: 18px; height: 18px; border-radius: 50%; border: 4px solid var(--emeraude); margin-right: 10px; }
+  em { font-style: normal; color: var(--emeraude); margin-left: 2px; }
+}
+
+/* Le rail : des points (les personnes), l'anneau (le client), puis la ligne */
+.rail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  i { width: 9px; height: 9px; border-radius: 50%; background: var(--decor); }
+  b { width: 20px; height: 20px; border-radius: 50%; border: 4px solid var(--emeraude); }
+  span { flex: 1; height: 2px; background: var(--vert-doux); }
 }

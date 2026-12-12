@@ -18,7 +18,6 @@ import { GestionTickets } from './pages/admin/gestion-tickets/gestion-tickets';
 import { GestionRendezVous } from './pages/admin/gestion-rendez-vous/gestion-rendez-vous';
 import { Statistiques } from './pages/admin/statistiques/statistiques';
 import { Parametres } from './pages/admin/parametres/parametres';
-import { Landing } from './pages/public/landing/landing';
 import { Connexion } from './pages/public/connexion/connexion';
 
 export const routes: Routes = [
@@ -54,7 +53,7 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]
   },
-  { path: '', component: Landing },
+  { path: '', redirectTo: 'connexion', pathMatch: 'full' },
   { path: 'connexion', component: Connexion },
-  { path: '**', redirectTo: '' }
+  { path: '**', redirectTo: 'connexion' }
 ];
