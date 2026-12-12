@@ -24,6 +24,7 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 3c-1 (API admin) : faite et testée. CRUD services, procédures (étapes, documents requis), guichets, horaires (`/api/admin/...`), comptes AGENT et affectation au guichet. DELETE = désactivation (sauf horaires). Statuts guichet OPEN/CLOSED/PAUSED (OUVERT/FERME/PAUSE acceptés en entrée). 
 - Phase 3c-2 : faite et testée (22 tests). TicketService : file par guichet (POST /api/agent/next sans service), start/hold/resume/complete/missed, transfert par guichet, historique, notifications client (/api/notifications). Position calculée par id (les heures comparées en paramètre perdent les fractions de seconde avec MariaDB). 
 - Phase 3c-3 : faite et testée (25 tests). Statistiques du jour (GET /api/admin/statistics, temps en minutes, null sans données) et notification TURN_APPROACHING (une seule fois, 3 personnes ou moins devant, file par service).
+- Phase 4a : faite (web-angular). Connexion réelle ADMIN/AGENT, intercepteur JWT, guards par rôle, déconnexion, espace Client retiré ; build et 25 tests OK. Les pages admin/agent affichent encore des données simulées.
 
 ## Design
 L'identité visuelle validée est dans DESIGN.md (images dans docs/design/). Elle s'applique en Phase 4 (Angular) et en Phase 5 (Flutter), sans changer aucune fonctionnalité.
