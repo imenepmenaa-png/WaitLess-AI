@@ -75,7 +75,8 @@ public class SecurityConfig {
                 .requestMatchers(
                     "/api/tickets/**",
                     "/api/queue/**",
-                    "/api/appointments/**"
+                    "/api/appointments/**",
+                    "/api/notifications/**"
                 ).hasRole("CLIENT")
                 .anyRequest().authenticated()
             )

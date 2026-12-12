@@ -140,9 +140,9 @@ class SecurityIntegrationTest {
         call(get("/api/admin/users"), admin).andExpect(status().isOk());
         call(get("/api/admin/users"), client).andExpect(status().isForbidden());
         call(get("/api/admin/users"), agent).andExpect(status().isForbidden());
-        call(post("/api/agent/next/x"), client).andExpect(status().isForbidden());
-        call(post("/api/agent/next/x"), admin).andExpect(status().isForbidden());
-        call(post("/api/agent/next/x"), agent).andExpect(status().isForbidden())
+        call(post("/api/agent/next"), client).andExpect(status().isForbidden());
+        call(post("/api/agent/next"), admin).andExpect(status().isForbidden());
+        call(post("/api/agent/next"), agent).andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Agent or assigned counter not found"));
         for (String path : new String[] {"/api/tickets/my", "/api/appointments/my"}) {
             call(get(path), client).andExpect(status().isOk());
@@ -168,7 +168,14 @@ class SecurityIntegrationTest {
         guichet.setOrganisation(organisation);
         guichets.save(guichet);
         com.mines.waitless.entity.Service first = service("TEST-A");
-        com.mines.waitless.entity.Service second = service("TEST-B");
+        guichet.getServices().add(first);
+        AgentGuichet secondAgent = create(new AgentGuichet());
+        Guichet second = new Guichet();
+        second.setNumero("G-test-2");
+        second.setStatut(GuichetStatus.OPEN);
+        second.setAgent(secondAgent);
+        second.setOrganisation(organisation);
+        guichets.save(second);
 
         String created = call(post("/api/tickets").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"idService\":\"%s\"}".formatted(first.getIdService())), client)
@@ -180,18 +187,18 @@ class SecurityIntegrationTest {
 
         call(get("/api/queue/" + numero), client).andExpect(status().isOk())
                 .andExpect(jsonPath("$.position").value(1));
-        call(post("/api/agent/next/" + first.getIdService()), agent).andExpect(status().isOk())
+        call(post("/api/agent/next"), agent).andExpect(status().isOk())
                 .andExpect(jsonPath("$.statut").value("CALLED"));
         call(put("/api/agent/tickets/" + numero + "/hold"), agent)
                 .andExpect(jsonPath("$.statut").value("ON_HOLD"));
         call(put("/api/agent/tickets/" + numero + "/resume"), agent)
                 .andExpect(jsonPath("$.statut").value("CALLED"));
         call(put("/api/agent/tickets/" + numero + "/transfer").contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"idService\":\"%s\"}".formatted(second.getIdService())), agent)
+                        .content("{\"guichetId\":%d,\"motif\":\"Signature\"}".formatted(second.getIdGuichet())), agent)
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.newService").value("TEST-B"));
-        call(post("/api/agent/next/" + second.getIdService()), agent).andExpect(status().isOk());
-        call(put("/api/agent/tickets/" + numero + "/complete"), agent)
+                .andExpect(jsonPath("$.guichet").value("G-test-2"));
+        call(post("/api/agent/next"), secondAgent).andExpect(status().isOk());
+        call(put("/api/agent/tickets/" + numero + "/complete"), secondAgent)
                 .andExpect(jsonPath("$.statut").value("COMPLETED"));
         call(put("/api/tickets/" + numero + "/cancel"), client).andExpect(status().isBadRequest());
     }

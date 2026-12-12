@@ -22,4 +22,7 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
 
     @Query("select count(a) > 0 from AgentGuichet a where a.matricule = ?1 and (?2 is null or a.id <> ?2)")
     boolean matriculeUtilise(String matricule, Long idExclu);
+
+    @Query("select count(c) from Citoyen c")
+    long countClients();
 }
