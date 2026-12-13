@@ -22,15 +22,16 @@ public class NotificationService {
         this.notifications = notifications;
     }
 
-    // Enregistre une notification pour le propriétaire du ticket
-    public void notifier(Ticket ticket, NotificationType type, String titre, String message) {
+    // Enregistre une notification pour le propriétaire du ticket (appelée par NotificationConsumer)
+    public void notifier(Ticket ticket, NotificationType type, String titre, String message,
+                         LocalDateTime dateCreation) {
         Notification notification = new Notification();
         notification.setDestinataire(ticket.getUtilisateur());
         notification.setTicket(ticket);
         notification.setType(type);
         notification.setTitre(titre);
         notification.setMessage(message);
-        notification.setDateCreation(LocalDateTime.now());
+        notification.setDateCreation(dateCreation);
         notifications.save(notification);
     }
 

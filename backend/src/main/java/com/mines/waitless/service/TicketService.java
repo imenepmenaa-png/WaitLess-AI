@@ -3,6 +3,7 @@ package com.mines.waitless.service;
 import com.mines.waitless.dto.*;
 import com.mines.waitless.entity.*;
 import com.mines.waitless.exception.ApiException;
+import com.mines.waitless.kafka.NotificationProducer;
 import com.mines.waitless.repository.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,8 +14,9 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.UUID;
 
-// Cycle de vie d'un ticket. Chaque méthode est une transaction : le ticket, son étape,
-// le transfert et la notification sont enregistrés ensemble ou pas du tout.
+// Cycle de vie d'un ticket. Chaque méthode est une transaction : le ticket, son étape
+// et le transfert sont enregistrés ensemble ou pas du tout. La notification part ensuite
+// dans Kafka, seulement si la transaction a réussi.
 @Service
 @Transactional
 public class TicketService {
@@ -32,16 +34,19 @@ public class TicketService {
     private final GuichetRepository guichets;
     private final ServiceRepository services;
     private final NotificationService notifications;
+    private final NotificationProducer producer;
 
     public TicketService(TicketRepository tickets, EtapeParcoursRepository etapes,
                          TransfertGuichetRepository transferts, GuichetRepository guichets,
-                         ServiceRepository services, NotificationService notifications) {
+                         ServiceRepository services, NotificationService notifications,
+                         NotificationProducer producer) {
         this.tickets = tickets;
         this.etapes = etapes;
         this.transferts = transferts;
         this.guichets = guichets;
         this.services = services;
         this.notifications = notifications;
+        this.producer = producer;
     }
 
     // ---------- Client ----------
@@ -62,7 +67,7 @@ public class TicketService {
         tickets.save(ticket);
         ouvrirEtape(ticket, 1, null, false);
 
-        notifications.notifier(ticket, NotificationType.TICKET_CREATED, "Ticket enregistré",
+        producer.envoyer(ticket, NotificationType.TICKET_CREATED, "Ticket enregistré",
                 "Votre ticket " + ticket.getNumero() + " est dans la file « " + service.getNomService() + " ».");
         return TicketResponse.from(ticket);
     }
@@ -72,7 +77,7 @@ public class TicketService {
         exiger(ticket, EnumSet.of(TicketStatus.WAITING), "This ticket can no longer be cancelled");
         ticket.setStatut(TicketStatus.CANCELLED);
         fermerEtape(ticket, EtapeStatus.CANCELLED);
-        notifications.notifier(ticket, NotificationType.TICKET_CANCELLED, "Ticket annulé",
+        producer.envoyer(ticket, NotificationType.TICKET_CANCELLED, "Ticket annulé",
                 "Votre ticket " + ticket.getNumero() + " a été annulé.");
         prevenirProchains(ticket.getService());
         return TicketResponse.from(ticket);
@@ -132,7 +137,7 @@ public class TicketService {
         ticket.setHeureAppel(maintenant);
         ticket.setGuichet(guichet);
 
-        notifications.notifier(ticket, NotificationType.TICKET_CALLED, "C'est votre tour",
+        producer.envoyer(ticket, NotificationType.TICKET_CALLED, "C'est votre tour",
                 "Ticket " + ticket.getNumero() + " : présentez-vous au guichet " + guichet.getNumero() + ".");
         prevenirProchains(ticket.getService());
         return new TicketCalledResponse("Ticket called successfully", ticket.getNumero(),
@@ -214,7 +219,7 @@ public class TicketService {
         transfert.setDateTransfert(LocalDateTime.now());
         transferts.save(transfert);
 
-        notifications.notifier(ticket, NotificationType.TICKET_TRANSFERRED, "Changement de guichet",
+        producer.envoyer(ticket, NotificationType.TICKET_TRANSFERRED, "Changement de guichet",
                 "Ticket " + ticket.getNumero() + " : rendez-vous au guichet " + destination.getNumero()
                         + ". Vous êtes prioritaire.");
         return new TicketTransferResponse("Ticket transferred successfully",
@@ -258,7 +263,7 @@ public class TicketService {
                 EtapeStatus.WAITING, service.getIdService())) {
             Ticket ticket = etape.getTicket();
             if (!notifications.dejaNotifie(ticket, NotificationType.TURN_APPROACHING)) {
-                notifications.notifier(ticket, NotificationType.TURN_APPROACHING, "Votre tour approche",
+                producer.envoyer(ticket, NotificationType.TURN_APPROACHING, "Votre tour approche",
                         "Ticket " + ticket.getNumero() + " : 3 personnes au maximum avant vous.");
             }
         }

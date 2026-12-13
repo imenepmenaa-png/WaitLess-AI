@@ -2,6 +2,8 @@ package com.mines.waitless;
 
 import com.jayway.jsonpath.JsonPath;
 import com.mines.waitless.entity.*;
+import com.mines.waitless.kafka.NotificationConsumer;
+import com.mines.waitless.kafka.NotificationProducer;
 import com.mines.waitless.repository.*;
 import com.mines.waitless.security.JwtService;
 import jakarta.persistence.EntityManager;
@@ -12,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -33,6 +36,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class StatisticsIntegrationTest {
 
     @Autowired WebApplicationContext context;
+    @Autowired NotificationConsumer consumer;
+    @MockitoBean NotificationProducer producer;
     @Autowired UtilisateurRepository utilisateurs;
     @Autowired OrganisationRepository organisations;
     @Autowired ServiceRepository services;
@@ -48,6 +53,7 @@ class StatisticsIntegrationTest {
 
     @BeforeEach
     void setUp() {
+        SynchronousNotifications.brancher(producer, consumer);
         mvc = MockMvcBuilders.webAppContextSetup(context)
                 .addFilters(context.getBean("springSecurityFilterChain", Filter.class))
                 .build();
