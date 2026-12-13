@@ -1,7 +1,7 @@
 
-import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../services/api_service.dart';
+import 'package:material_ui/material_ui.dart';
+import '../services/api_client.dart';
+import '../services/auth_service.dart';
 import 'home_screen.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -40,26 +40,11 @@ class _SignupScreenState extends State<SignupScreen> {
     setState(() => isLoading = true);
 
     try {
-      final result = await ApiService.register(
+      await AuthService.register(
         nomComplet: nameController.text.trim(),
         email: emailController.text.trim(),
         telephone: phoneController.text.trim(),
         motDePasse: passwordController.text,
-      );
-
-      final token = result['token'];
-
-      if (token == null) {
-        throw Exception('No token received from server');
-      }
-
-      final prefs = await SharedPreferences.getInstance();
-
-      await prefs.setString('jwt_token', token.toString());
-      await prefs.setString('user_type', result['type'] ?? '');
-      await prefs.setString(
-        'user_email',
-        result['email'] ?? emailController.text.trim(),
       );
 
       if (!mounted) return;
@@ -71,14 +56,12 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
         (route) => false,
       );
-    } catch (e) {
+    } on ApiException catch (e) {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-          ),
+          content: Text(e.message),
           backgroundColor: Colors.red.shade700,
           behavior: SnackBarBehavior.floating,
         ),

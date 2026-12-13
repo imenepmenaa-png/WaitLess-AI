@@ -1,5 +1,5 @@
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class MyQueueScreen extends StatelessWidget {
   const MyQueueScreen({super.key});
@@ -22,7 +22,6 @@ class MyQueueScreen extends StatelessWidget {
     const int peopleAhead = 12;
     const int waitingMinutes = 35;
     const int travelMinutes = 15;
-    const int departureIn = 20;
     const double progress = 0.25;
 
     return Scaffold(

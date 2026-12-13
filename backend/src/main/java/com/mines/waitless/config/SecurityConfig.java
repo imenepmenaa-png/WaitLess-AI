@@ -101,7 +101,7 @@ public class SecurityConfig {
         response.getWriter().write("{\"message\":\"" + message + "\"}");
     }
 
-    // CORS : autorise le frontend Angular (http://localhost:4200 par défaut)
+    // CORS : autorise Angular (localhost:4200) et Flutter sur Chrome (localhost:5000) par défaut
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${app.cors.allowed-origins}") List<String> allowedOrigins) {

@@ -6,7 +6,7 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 ## Architecture
 - `backend/` : Spring Boot 4.2, Java 21 (JAVA_HOME = ~/.jdks/openjdk-25.0.2), package `com.mines.waitless`, MySQL port 3307 base `waitless_ai`, JWT, secrets dans `.env`, API sur 8081.
 - `web-angular/` : Angular 22, **ADMIN et AGENT uniquement** (aucun espace CLIENT sur le web).
-- `mobile-flutter/` : Flutter, **CLIENT uniquement**. Flutter n'est pas encore installé sur ce PC.
+- `mobile-flutter/` : Flutter, **CLIENT uniquement**. Flutter dans `C:\src\flutter\bin`, pas d'Android SDK : test sur Chrome, `flutter run -d chrome --web-port 5000`.
 - `ai-service/` : Python (FastAPI + scikit-learn), plus tard.
 - `postman/` : collection de tests API.
 
@@ -27,6 +27,14 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 4a : faite (web-angular). Connexion réelle ADMIN/AGENT, intercepteur JWT, guards par rôle, déconnexion, espace Client retiré ; build et 25 tests OK. Les pages admin/agent affichent encore des données simulées.
 - Phase 4b : faite (web-angular). Identité Le Rail dans styles.scss (variables, .btn .card .badge .logo .rail), page d'accueil = connexion, menus Admin/Agent ; build et 24 tests OK. La disposition « comptoir » (carte Au guichet, transfert, file en rail) reste à faire avec les vraies données.
 - Phase 4c : faite (web-angular). Pages admin branchées (services, guichets, procédures, horaires, agents, statistiques, tableau de bord) via AdminApi + EtatPage, testées avec le backend. Tickets, rendez-vous et paramètres : aucune API admin, affichés « pas encore disponible ». Pages agent encore simulées.
+- Phase 5a : faite (mobile-flutter). Couche API (`services/api_client.dart`, baseUrl dans `config.dart`), connexion/inscription CLIENT seulement, session conservée, déconnexion ; CORS autorise localhost:5000 ; analyze et 4 tests OK. Les autres écrans restent simulés ; design en 5b.
+
+## Kafka (notifications uniquement)
+- `docker-compose.yml` (racine) : un broker KRaft sur localhost:9092. Backend : `spring-boot-starter-kafka`, package `com.mines.waitless.kafka`.
+- TicketService → NotificationProducer (envoi après le commit) → topic `notifications` (clé = numéro du ticket) → NotificationConsumer → table `notifications`.
+- API REST et entité Notification inchangées ; la notification apparaît avec un léger décalage.
+- Limite : broker arrêté = l'action réussit mais la notification est perdue (erreur dans les logs, pas d'outbox). Un message relu après un arrêt brutal peut créer un doublon.
+- Tests : NotificationKafkaTest (`@EmbeddedKafka`) ; les autres remplacent le producer (SynchronousNotifications) et ne démarrent pas le consumer (`src/test/resources/config/`).
 
 ## Design
 L'identité visuelle validée est dans DESIGN.md (images dans docs/design/). Elle s'applique en Phase 4 (Angular) et en Phase 5 (Flutter), sans changer aucune fonctionnalité.
