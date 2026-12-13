@@ -69,6 +69,11 @@ public class AgentController {
         return service.transferHistory(agent);
     }
 
+    @GetMapping("/guichet")
+    public CounterSummaryResponse counter(@AuthenticationPrincipal Utilisateur agent) {
+        return service.counter(agent);
+    }
+
     @GetMapping("/guichets")
     public List<CounterSummaryResponse> destinations(@AuthenticationPrincipal Utilisateur agent) {
         return service.transferDestinations(agent);

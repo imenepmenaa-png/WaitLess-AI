@@ -5,9 +5,7 @@ import { AdminLayout } from './layouts/admin-layout/admin-layout';
 import { AgentDashboard } from './pages/agent/agent-dashboard/agent-dashboard';
 import { AdminDashboard } from './pages/admin/admin-dashboard/admin-dashboard';
 import { AgentFile } from './pages/agent/agent-file/agent-file';
-import { TicketsAttente } from './pages/agent/tickets-attente/tickets-attente';
 import { Historique } from './pages/agent/historique/historique';
-import { MonGuichet } from './pages/agent/mon-guichet/mon-guichet';
 import { AgentProfil } from './pages/agent/agent-profil/agent-profil';
 import { GestionEmployes } from './pages/admin/gestion-employes/gestion-employes';
 import { GestionGuichets } from './pages/admin/gestion-guichets/gestion-guichets';
@@ -28,9 +26,7 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: AgentDashboard },
       { path: 'file', component: AgentFile },
-      { path: 'tickets', component: TicketsAttente },
       { path: 'historique', component: Historique },
-      { path: 'guichet', component: MonGuichet },
       { path: 'profil', component: AgentProfil },
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
     ]

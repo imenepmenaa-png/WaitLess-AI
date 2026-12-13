@@ -1,24 +1,14 @@
-<h1>Mon profil</h1>
+<div class="page-admin">
+  <h1>Mon profil</h1>
+  <p class="sub">Pour modifier ces informations, contactez l'administrateur.</p>
 
-<div class="card">
-  <label>Nom complet
-    <input type="text" [value]="nom()" (input)="setNom($event)" />
-  </label>
-  <label>Email
-    <input type="email" [value]="email()" (input)="setEmail($event)" />
-  </label>
-  <label>Téléphone
-    <input type="text" [value]="telephone()" (input)="setTelephone($event)" />
-  </label>
-  <label>Rôle
-    <input type="text" value="Agent de guichet" disabled />
-  </label>
-  <label>Guichet affecté
-    <input type="text" value="Guichet 2 · Administration" disabled />
-  </label>
+  <app-alertes [etat]="etat" />
 
-  <div>
-    <button class="btn" (click)="enregistrer()">Enregistrer</button>
-    @if (message()) { <span class="msg">{{ message() }}</span> }
-  </div>
+  @if (profil(); as p) {
+    <div class="card">
+      <p><strong>Nom complet</strong><br />{{ p.nomComplet }}</p>
+      <p><strong>Email</strong><br />{{ p.email }}</p>
+      <p><strong>Rôle</strong><br />Agent de guichet</p>
+    </div>
+  }
 </div>

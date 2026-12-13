@@ -1,23 +1,19 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { Alertes } from '../../../components/alertes';
+import { AgentApi, Profil } from '../../../services/agent-api';
+import { EtatPage } from '../../../services/etat-page';
 
+// Profil de l'agent connecté (lecture seule : le compte est géré par l'administrateur)
 @Component({
   selector: 'app-agent-profil',
-  imports: [],
+  imports: [Alertes],
   templateUrl: './agent-profil.html',
-  styleUrl: './agent-profil.scss'
 })
 export class AgentProfil {
-  nom = signal('Agent A');
-  email = signal('agent@gmail.com');
-  telephone = signal('+216 21 000 000');
-  message = signal('');
+  etat = new EtatPage();
+  profil = signal<Profil | null>(null);
 
-  setNom(e: Event) { this.nom.set((e.target as HTMLInputElement).value); }
-  setEmail(e: Event) { this.email.set((e.target as HTMLInputElement).value); }
-  setTelephone(e: Event) { this.telephone.set((e.target as HTMLInputElement).value); }
-
-  enregistrer() {
-    // TEMPORAIRE : plus tard on enverra les données au backend
-    this.message.set('Profil enregistré.');
+  constructor() {
+    this.etat.charger(inject(AgentApi).profil(), profil => this.profil.set(profil));
   }
 }

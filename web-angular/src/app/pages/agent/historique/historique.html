@@ -1,19 +1,39 @@
-<h1>Historique</h1>
-<p class="sub">Tickets traités aujourd'hui à votre guichet.</p>
+<div class="page-admin">
+  <h1>Historique des transferts</h1>
+  <p class="sub">Les tickets terminés ou absents ne sont pas encore disponibles.</p>
 
-<div class="card">
-  <input class="search" type="text" placeholder="Rechercher un ticket ou une procédure..." (input)="setRecherche($event)" />
-  <table>
-    <thead><tr><th>Ticket</th><th>Procédure</th><th>Heure</th><th>Durée</th><th>Résultat</th></tr></thead>
-    <tbody>
-    @for (t of filtres(); track t.numero) {
-    <tr>
-      <td><b>{{ t.numero }}</b></td><td>{{ t.procedure }}</td><td>{{ t.heure }}</td><td>{{ t.duree }}</td>
-      <td><span class="st" [class.tr]="t.resultat === 'Transféré'" [class.abs]="t.resultat === 'Absent'">{{ t.resultat }}</span></td>
-    </tr>
-    } @empty {
-    <tr><td colspan="5" class="vide">Aucun ticket trouvé.</td></tr>
-    }
-    </tbody>
-  </table>
+  @if (transferts.erreur()) { <p class="alerte erreur-api" role="alert">{{ transferts.erreur() }}</p> }
+
+  @if (transferts.donnees(); as d) {
+    <div class="card">
+      <h3>Entrants</h3>
+      <table>
+        <tr><th>Ticket</th><th>Du guichet</th><th>Agent</th><th>Note</th><th>Date</th></tr>
+        @for (t of d.entrants; track $index) {
+          <tr>
+            <td><strong>{{ t.numero }}</strong></td><td>{{ t.guichetOrigine }}</td><td>{{ t.agent }}</td>
+            <td>{{ t.motif }}</td><td>{{ t.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vide">Aucun transfert reçu.</td></tr>
+        }
+      </table>
+    </div>
+    <div class="card">
+      <h3>Sortants</h3>
+      <table>
+        <tr><th>Ticket</th><th>Vers le guichet</th><th>Agent</th><th>Note</th><th>Date</th></tr>
+        @for (t of d.sortants; track $index) {
+          <tr>
+            <td><strong>{{ t.numero }}</strong></td><td>{{ t.guichetDestination }}</td><td>{{ t.agent }}</td>
+            <td>{{ t.motif }}</td><td>{{ t.date | date: 'dd/MM/yyyy HH:mm' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="5" class="vide">Aucun transfert envoyé.</td></tr>
+        }
+      </table>
+    </div>
+  } @else if (!transferts.erreur()) {
+    <p class="vide" role="status">Chargement…</p>
+  }
 </div>

@@ -180,7 +180,7 @@ class QueueIntegrationTest {
         call(GET, "/api/agent/guichets", agent1, null).andExpect(jsonPath("$[0].numero").value("G2"));
         guichets.findById(counter2.getIdGuichet()).orElseThrow().setStatut(GuichetStatus.CLOSED);
         transfer(agent1, numero, counter2).andExpect(status().isConflict());
-        call(GET, "/api/agent/guichets", agent1, null).andExpect(jsonPath("$.length()").value(0));
+        call(GET, "/api/agent/guichets", agent1, null).andExpect(jsonPath("$[0].statut").value("CLOSED"));
 
         assertThat(steps(numero)).hasSize(1);
     }
@@ -203,6 +203,26 @@ class QueueIntegrationTest {
         call(POST, "/api/agent/next", agent1, null).andExpect(status().isNotFound());
         assertThat(steps(first).get(0).getStatut()).isEqualTo(EtapeStatus.MISSED);
         assertThat(steps(second).get(0).getStatut()).isEqualTo(EtapeStatus.CANCELLED);
+    }
+
+    @Test
+    void agentSeesItsCounterAndTheDestinationQueues() throws Exception {
+        String numero = takeTicket(client);
+        takeTicket(other);
+
+        call(GET, "/api/agent/guichet", agent1, null)
+                .andExpect(jsonPath("$.numero").value("G1"))
+                .andExpect(jsonPath("$.statut").value("OPEN"))
+                .andExpect(jsonPath("$.services[0]").value("Etat civil"))
+                .andExpect(jsonPath("$.enAttente").value(2));
+        call(GET, "/api/agent/guichets", agent1, null)
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].enAttente").value(0));
+
+        call(POST, "/api/agent/next", agent1, null).andExpect(jsonPath("$.numero").value(numero));
+        transfer(agent1, numero, counter2).andExpect(status().isOk());
+        call(GET, "/api/agent/guichets", agent1, null).andExpect(jsonPath("$[0].enAttente").value(1));
+        call(GET, "/api/agent/guichet", client, null).andExpect(status().isForbidden());
     }
 
     @Test

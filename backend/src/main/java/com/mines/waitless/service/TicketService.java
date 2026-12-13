@@ -232,11 +232,21 @@ public class TicketService {
     }
 
     @Transactional(readOnly = true)
+    public CounterSummaryResponse counter(Utilisateur agent) {
+        return resumer(guichetDe(agent));
+    }
+
+    // Les guichets fermés ou en pause sont listés aussi : transfer() les refuse
+    @Transactional(readOnly = true)
     public List<CounterSummaryResponse> transferDestinations(Utilisateur agent) {
         Guichet guichet = guichetDe(agent);
-        return guichets.findByOrganisationAndActifTrueAndStatutAndIdGuichetNot(
-                        guichet.getOrganisation(), GuichetStatus.OPEN, guichet.getIdGuichet())
-                .stream().map(CounterSummaryResponse::from).toList();
+        return guichets.findByOrganisationAndActifTrueAndIdGuichetNotOrderByNumero(
+                        guichet.getOrganisation(), guichet.getIdGuichet())
+                .stream().map(this::resumer).toList();
+    }
+
+    private CounterSummaryResponse resumer(Guichet guichet) {
+        return CounterSummaryResponse.from(guichet, etapes.fileDuGuichet(guichet, EtapeStatus.WAITING).size());
     }
 
     // ---------- Outils ----------

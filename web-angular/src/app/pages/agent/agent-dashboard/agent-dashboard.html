@@ -1,44 +1,139 @@
-<div class="card welcome">
+<header class="entete">
   <div>
-    <h1>Bonjour Agent A,</h1>
-    <p>Guichet 2 · Administration · Ouvert jusqu'à 14h00</p>
+    <p class="sub">{{ aujourdhui }}@if (guichet()?.services?.length) { · {{ guichet()!.services.join(', ') }} }</p>
+    <h1>{{ guichet() ? 'Guichet ' + guichet()!.numero : 'Comptoir' }}</h1>
   </div>
-  <span class="tag">Données fictives</span>
-</div>
+  @if (guichet(); as g) {
+    <span class="etat-guichet" [class.ferme]="g.statut !== 'OPEN'">{{ libellesGuichet[g.statut] }}</span>
+  }
+</header>
 
-<div class="kpis">
-  @for (k of kpis; track k.label) {
-  <div class="card kpi">
-    <div class="dot" [style.background]="k.color"></div>
-    <div>
-      <strong>{{ k.value }}</strong>
-      <span>{{ k.label }}</span>
+<app-alertes [etat]="etat" />
+@if (comptoir.erreur()) { <p class="alerte erreur-api" role="alert">{{ comptoir.erreur() }}</p> }
+@if (alerte()) {
+  <p class="alerte ok notification" role="status">
+    {{ alerte() }}
+    <button class="mini" (click)="alerte.set('')">Fermer</button>
+  </p>
+}
+
+@if (comptoir.donnees()) {
+<div class="grille">
+  <section class="guichet" aria-label="Au guichet">
+    @if (courant(); as t) {
+      <small>Au guichet · {{ libelles[t.statut] }}</small>
+      <strong class="numero">{{ t.numero }}</strong>
+      <p>
+        {{ t.service }}
+        @if (origine(); as o) { · venant du guichet {{ o.guichetOrigine }} · « {{ o.motif }} » }
+      </p>
+      <div class="actions">
+        @if (t.statut === 'CALLED') {
+          <button class="btn clair" [disabled]="etat.enCours()" (click)="agir(t.numero, 'start', 'Étape commencée.')">Commencer</button>
+          <button class="btn contour" [disabled]="etat.enCours()" (click)="agir(t.numero, 'complete', 'Ticket terminé.')">Terminer</button>
+          <button class="btn contour" [disabled]="etat.enCours()" (click)="agir(t.numero, 'missed', 'Client marqué absent.')">Client absent</button>
+        } @else {
+          <button class="btn clair" [disabled]="etat.enCours()" (click)="agir(t.numero, 'complete', 'Ticket terminé.')">Terminer</button>
+        }
+        <button class="btn contour" [disabled]="etat.enCours()" (click)="agir(t.numero, 'hold', 'Ticket mis en pause.')">Mettre en pause</button>
+      </div>
+    } @else {
+      <small>Au guichet</small>
+      <p class="libre">Aucun client. Appelez le suivant depuis le rail.</p>
+    }
+  </section>
+
+  <div class="chiffres">
+    <div class="card"><small>En attente</small><strong>{{ enAttente().length }}</strong></div>
+    <div class="card">
+      <small>Attente moyenne en file</small>
+      <strong>{{ attenteMoyenne() === null ? '—' : attenteMoyenne() + ' min' }}</strong>
     </div>
   </div>
+
+  <section class="card transfert">
+    <h3>Transférer le client</h3>
+    @if (courant(); as t) {
+      @if (destinations().length) {
+        <div class="destinations">
+          @for (g of destinations(); track g.idGuichet) {
+            <button type="button" class="destination" [disabled]="g.statut !== 'OPEN'"
+                    [class.choisie]="g.statut === 'OPEN' && destinationChoisie() === g.idGuichet"
+                    [attr.aria-pressed]="destinationChoisie() === g.idGuichet"
+                    (click)="destinationChoisie.set(g.idGuichet)">
+              <strong>{{ g.numero }}</strong>
+              @if (g.statut === 'OPEN') {
+                <span>{{ g.services.join(', ') || 'Sans service' }} · {{ g.enAttente }} en file</span>
+              } @else {
+                <span>{{ libellesGuichet[g.statut] }}</span>
+              }
+            </button>
+          }
+        </div>
+        <label for="note">Note pour le guichet suivant (obligatoire)</label>
+        <div class="confirmation">
+          <input id="note" type="text" maxlength="500" [value]="note()" (input)="setNote($event)" />
+          <button class="btn dark" [disabled]="etat.enCours() || !destinationOuverte() || !note().trim()"
+                  (click)="transferer(t.numero)">Confirmer le transfert</button>
+        </div>
+      } @else {
+        <p class="vide">Aucun autre guichet.</p>
+      }
+    } @else {
+      <p class="vide">Le transfert est possible quand un client est au guichet.</p>
+    }
+  </section>
+
+  <section class="card file">
+    <div class="tete">
+      <h3>Le rail</h3>
+      <button class="btn" [disabled]="etat.enCours() || !!courant() || !enAttente().length || guichet()?.statut !== 'OPEN'" (click)="appeler()">Appeler</button>
+    </div>
+    @for (t of enAttente(); track t.numero) {
+      <div class="personne">
+        <i [class.anneau]="t.transfere"></i>
+        <div>
+          <strong>{{ t.numero }}</strong>
+          @if (t.transfere) {
+            <small class="prioritaire">Transféré · prioritaire</small>
+          } @else {
+            <small>{{ t.service }}</small>
+          }
+        </div>
+        <span>{{ minutes(t.heureEntree) }} min</span>
+      </div>
+    } @empty {
+      <p class="vide">Aucun client en attente.</p>
+    }
+
+    @if (enPause().length) {
+      <h3 class="pause">En pause</h3>
+      @for (t of enPause(); track t.numero) {
+        <div class="personne">
+          <i></i>
+          <div><strong>{{ t.numero }}</strong><small>{{ t.service }}</small></div>
+          <button class="mini" [disabled]="etat.enCours() || !!courant()"
+                  (click)="agir(t.numero, 'resume', 'Ticket repris.')">Reprendre</button>
+        </div>
+      }
+    }
+  </section>
+
+  @if (comptoir.donnees(); as d) {
+    <section class="card derniers">
+      <h3>Derniers transferts</h3>
+      @for (t of d.transferts.entrants.slice(0, 3); track $index) {
+        <p><span class="badge">Entrant</span> {{ t.numero }} du guichet {{ t.guichetOrigine }} · {{ t.date | date: 'dd/MM HH:mm' }}</p>
+      }
+      @for (t of d.transferts.sortants.slice(0, 3); track $index) {
+        <p><span class="tag">Sortant</span> {{ t.numero }} vers le guichet {{ t.guichetDestination }} · {{ t.date | date: 'dd/MM HH:mm' }}</p>
+      }
+      @if (!d.transferts.entrants.length && !d.transferts.sortants.length) {
+        <p class="vide">Aucun transfert.</p>
+      }
+    </section>
   }
 </div>
-
-<div class="row">
-  <div class="card">
-    <h3>Prochains tickets</h3>
-    @for (t of prochains; track t.numero) {
-    <div class="line">
-      <b>{{ t.numero }}</b>
-      <span>{{ t.procedure }}</span>
-      <small>{{ t.attente }}</small>
-    </div>
-    }
-    <a routerLink="/agent/file" class="btn">Ouvrir ma file d'attente</a>
-  </div>
-
-  <div class="card">
-    <h3>Activités récentes</h3>
-    @for (a of activites; track a.texte) {
-    <div class="line">
-      <i [style.background]="a.color"></i>
-      <span>{{ a.texte }}</span>
-      <small>{{ a.temps }}</small>
-    </div>
-    }
-  </div>
-</div>
+} @else if (!comptoir.erreur()) {
+  <p class="vide" role="status">Chargement…</p>
+}

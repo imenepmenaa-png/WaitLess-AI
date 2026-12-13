@@ -19,13 +19,20 @@ const TRADUCTIONS: Record<string, string> = {
   'Schedule overlaps an existing one': 'Cette plage chevauche un horaire existant.',
   'Duration must be positive': 'La durée doit être positive.',
   'Operation conflicts with existing data': "Impossible : des données existantes utilisent cet élément.",
+  'Agent or assigned counter not found': "Aucun guichet ne vous est affecté. Contactez l'administrateur.",
+  'Counter is not open': "Votre guichet n'est pas ouvert.",
+  'No waiting tickets': "Aucun client en attente.",
+  'Finish the current ticket first': "Terminez d'abord le ticket en cours.",
+  'Destination counter is not open': "Le guichet de destination n'est pas ouvert.",
+  'This ticket is not assigned to your counter': "Ce ticket n'est plus à votre guichet.",
 };
 
 export function messageErreur(erreur: HttpErrorResponse): string {
   if (erreur.status === 0) return 'Serveur injoignable. Vérifiez que le backend est démarré.';
-  if (erreur.status === 403) return "Accès refusé.";
   const message: string | undefined = erreur.error?.message;
-  if (message) return TRADUCTIONS[message] ?? `Erreur : ${message}`;
+  if (message && TRADUCTIONS[message]) return TRADUCTIONS[message];
+  if (erreur.status === 403) return "Accès refusé.";
+  if (message) return `Erreur : ${message}`;
   return `Erreur ${erreur.status}. Réessayez.`;
 }
 
