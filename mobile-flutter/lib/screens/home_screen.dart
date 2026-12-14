@@ -1,4 +1,6 @@
 
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'services_screen.dart';
@@ -7,9 +9,11 @@ import 'appointments_screen.dart';
 import 'smart_visit_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
-import 'procedure_details_screen.dart';
+import '../services/api_client.dart';
+import '../services/client_api.dart';
 import '../theme/rail_theme.dart';
 import '../widgets/illustrations.dart';
+import '../widgets/load_view.dart';
 import '../widgets/rail_widgets.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -23,11 +27,52 @@ class _HomeScreenState extends State<HomeScreen> {
 
   int selectedIndex = 0;
 
-  void openPage(Widget page) {
-    Navigator.push(
+  String firstName = '';
+  int unread = 0;
+  // Change après un retour sur l'accueil : la carte ticket est rechargée
+  int version = 0;
+  Timer? timer;
+
+  @override
+  void initState() {
+    super.initState();
+    refresh();
+    // Polling des notifications pour la pastille de la cloche
+    timer = Timer.periodic(const Duration(seconds: 15), (_) {
+      if (ModalRoute.of(context)?.isCurrent ?? true) refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  // Prénom et nombre de notifications non lues. En cas d'échec, la carte ticket
+  // affiche l'erreur et le bouton « Réessayer ».
+  Future<void> refresh() async {
+    try {
+      final user = await ClientApi.me();
+      final notifications = await ClientApi.notifications();
+      if (!mounted) return;
+      setState(() {
+        firstName = (user['nomComplet'] as String).trim().split(' ').first;
+        unread = notifications.where((n) => n['lue'] == false).length;
+      });
+    } on ApiException {
+      return;
+    }
+  }
+
+  Future<void> openPage(Widget page) async {
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => page),
     );
+    if (!mounted) return;
+    setState(() => version++);
+    await refresh();
   }
 
   void onBottomTap(int index) {
@@ -95,8 +140,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      _tile(Icons.description, 'Vérifier mes\ndocuments',
-                          () => openPage(const ProcedureDetailsScreen())),
+                      _tile(Icons.description, 'Mes\ndocuments',
+                          () => openPage(const ProceduresScreen())),
                       const SizedBox(width: 10),
                       _tile(Icons.event_available, 'Réserver un\nrendez-vous',
                           () => openPage(const AppointmentsScreen())),
@@ -142,9 +187,10 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () => openPage(const NotificationsScreen()),
             tooltip: 'Notifications',
             style: IconButton.styleFrom(backgroundColor: RailColors.surface),
-            icon: const Badge(
+            icon: Badge(
               smallSize: 9,
-              child: Icon(Icons.notifications_none),
+              isLabelVisible: unread > 0,
+              child: const Icon(Icons.notifications_none),
             ),
           ),
           const SizedBox(width: 6),
@@ -193,7 +239,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Bonjour', style: RailText.title(28)),
+                      Text(firstName.isEmpty ? 'Bonjour' : 'Bonjour $firstName',
+                          style: RailText.title(28)),
                       const SizedBox(height: 8),
                       Text(
                         'Gérez votre visite facilement\net gagnez du temps.',
@@ -210,13 +257,46 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // Valeurs d'exemple : le ticket réel n'est pas encore lu depuis le backend
+  // Le ticket en cours et sa place dans la file
   Widget _ticketCard() {
+    return LoadView<(Json, Json)?>(
+      key: ValueKey(version),
+      every: const Duration(seconds: 10),
+      load: () async {
+        final ticket = await ClientApi.activeTicket();
+        if (ticket == null) return null;
+        return (ticket, await ClientApi.queue(ticket['numero']));
+      },
+      builder: (context, data, reload) =>
+          data == null ? _noTicketCard() : _activeCard(data.$1, data.$2),
+    );
+  }
+
+  Widget _noTicketCard() {
+    return RailCard(
+      radius: 26,
+      shadow: true,
+      child: Column(
+        children: [
+          Text('Aucun ticket en cours', style: RailText.title(18)),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: () => openPage(const ServicesScreen()),
+            child: const Text('Prendre un ticket'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _activeCard(Json ticket, Json queue) {
+    final String statut = queue['statut'];
+    final waiting = statut == 'WAITING';
     return RailCard(
       radius: 26,
       shadow: true,
       padding: const EdgeInsets.all(8),
-      onTap: () => openPage(const MyQueueScreen()),
+      onTap: () => openPage(MyQueueScreen(numero: ticket['numero'])),
       child: Column(
         children: [
           Container(
@@ -246,13 +326,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Numéro (exemple)', style: RailText.body(12)),
+                      Text('Numéro', style: RailText.body(12)),
                       FittedBox(
-                        child: Text('A-024',
+                        child: Text(ticket['numero'],
                             style: RailText.title(36,
                                 color: RailColors.greenDark)),
                       ),
-                      const RailBadge('● En attente'),
+                      RailBadge('● ${statusLabel(statut)}'),
                     ],
                   ),
                 ),
@@ -273,11 +353,15 @@ class _HomeScreenState extends State<HomeScreen> {
                             const Icon(Icons.access_time,
                                 size: 18, color: RailColors.action),
                             const SizedBox(width: 5),
-                            Text('Temps estimé', style: RailText.body(12)),
+                            Text(waiting ? 'Temps estimé' : 'Guichet',
+                                style: RailText.body(12)),
                           ],
                         ),
                         const SizedBox(height: 8),
-                        Text('≈ 35 min',
+                        Text(
+                            waiting
+                                ? '≈ ${queue['tempsAttenteEstimee']} min'
+                                : '${queue['guichet'] ?? '—'}',
                             style: RailText.title(22,
                                 color: RailColors.greenDark)),
                       ],
@@ -288,14 +372,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          const ParcoursSteps(
-            steps: [
-              'Accueil',
-              'Vérification\ndocuments',
-              'Traitement',
-              'Guichet\nfinal',
+          ParcoursSteps(
+            steps: const [
+              'Ticket\npris',
+              'Appelé',
+              'Au\nguichet',
+              'Terminé',
             ],
-            current: 1,
+            current: switch (statut) {
+              'CALLED' => 1,
+              'IN_PROGRESS' || 'ON_HOLD' => 2,
+              _ => 0,
+            },
           ),
           const SizedBox(height: 6),
         ],

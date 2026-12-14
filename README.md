@@ -35,6 +35,35 @@ $env:JAVA_HOME = "$HOME\.jdks\openjdk-25.0.2"; .\mvnw.cmd spring-boot:run
 npm install; npm start
 ```
 
+## Base de démonstration
+
+[database/waitless_ai.sql](database/waitless_ai.sql) crée la base `waitless_ai` (MariaDB 10.4), ses tables et des données fictives : Service des Mines – Tunis, 5 services, 6 démarches, 5 guichets, tickets du jour, historique, rendez-vous et notifications.
+
+**Attention : l'import supprime les données déjà présentes dans ces tables.** Arrêter le backend, puis phpMyAdmin > « Importer » > choisir le fichier. Les tickets « du jour » sont datés de l'import : importer le jour de la démonstration.
+
+| Rôle | Email | Mot de passe |
+|---|---|---|
+| ADMIN (web) | `hichem.trabelsi@mines-tunis.example` | `Admin@Mines2026` |
+| AGENT (web, guichet 1) | `sonia.benamor@mines-tunis.example` | `Agent@Mines2026` |
+| AGENT (web, guichet 2) | `walid.gharbi@mines-tunis.example` | `Agent@Mines2026` |
+| AGENT (web, guichet 3) | `nadia.jlassi@mines-tunis.example` | `Agent@Mines2026` |
+| AGENT (web, guichet 4) | `mehdi.chaabane@mines-tunis.example` | `Agent@Mines2026` |
+| AGENT (web, guichet 5) | `rim.mansouri@mines-tunis.example` | `Agent@Mines2026` |
+| CLIENT (mobile) | `yasmine.bensalah@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `ahmed.khelifi@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `mariem.bouazizi@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `sami.dridi@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `ines.hamdi@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `oussama.mejri@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `salma.ayari@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `fares.zouari@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `amira.sassi@courriel.example` | `Client@Mines2026` |
+| CLIENT (mobile) | `khalil.ferchichi@courriel.example` | `Client@Mines2026` |
+
+Pour la démonstration : `yasmine.bensalah` a un ticket transféré au guichet 5, `khalil.ferchichi` n’a aucun ticket en cours, et les guichets 3 et 5 sont libres pour appeler le client suivant.
+
+Comptes de démonstration uniquement. Avec cette base, le compte `ADMIN_EMAIL` du `.env` n’est pas créé, puisqu’un ADMIN existe déjà.
+
 ## Kafka
 
 Kafka sert uniquement aux notifications :

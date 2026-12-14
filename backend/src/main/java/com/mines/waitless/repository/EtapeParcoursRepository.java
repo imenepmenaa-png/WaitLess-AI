@@ -3,6 +3,7 @@ package com.mines.waitless.repository;
 import com.mines.waitless.entity.EtapeParcours;
 import com.mines.waitless.entity.EtapeStatus;
 import com.mines.waitless.entity.Guichet;
+import com.mines.waitless.entity.Ticket;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
@@ -17,6 +18,8 @@ public interface EtapeParcoursRepository extends JpaRepository<EtapeParcours, Lo
             + "(select s from Guichet g join g.services s where g = ?1))) "
             + "order by e.prioritaire desc, e.heureEntree, e.id")
     List<EtapeParcours> fileDuGuichet(Guichet guichet, EtapeStatus statut);
+
+    List<EtapeParcours> findByTicketOrderByOrdre(Ticket ticket);
 
     long countByStatutAndGuichetAndIdLessThan(
             EtapeStatus statut, Guichet guichet, Long id);

@@ -85,5 +85,11 @@ class ApiClient {
     'Invalid email or password': 'Email ou mot de passe incorrect.',
     'Email already exists': 'Un compte existe déjà avec cet email.',
     'Invalid email address': 'Adresse email invalide.',
+    'Service not found': 'Ce service n’est plus disponible.',
+    'Ticket not found': 'Ticket introuvable.',
+    'This ticket can no longer be cancelled':
+        'Ce ticket ne peut plus être annulé.',
+    'Appointment date cannot be in the past': 'Cette date est déjà passée.',
+    'Appointment is already cancelled': 'Ce rendez-vous est déjà annulé.',
   };
 }

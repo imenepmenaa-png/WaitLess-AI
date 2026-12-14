@@ -149,6 +149,11 @@ class QueueIntegrationTest {
         call(GET, "/api/queue/" + first, client, null)
                 .andExpect(jsonPath("$.guichet").value("G2"))
                 .andExpect(jsonPath("$.personnesDevant").value(0));
+        call(GET, "/api/queue/" + first + "/parcours", client, null)
+                .andExpect(jsonPath("$[0].statut").value("COMPLETED"))
+                .andExpect(jsonPath("$[1].guichet").value("G2"))
+                .andExpect(jsonPath("$[1].statut").value("WAITING"));
+        call(GET, "/api/queue/" + first + "/parcours", other, null).andExpect(status().isForbidden());
         call(GET, "/api/agent/queue", agent2, null)
                 .andExpect(jsonPath("$.enAttente[0].numero").value(first))
                 .andExpect(jsonPath("$.enAttente[0].transfere").value(true))

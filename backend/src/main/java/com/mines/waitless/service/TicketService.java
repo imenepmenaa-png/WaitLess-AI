@@ -104,6 +104,12 @@ public class TicketService {
                 devant * (duree == null ? 0 : duree), guichet);
     }
 
+    @Transactional(readOnly = true)
+    public List<ParcoursResponse> parcours(Utilisateur utilisateur, String numero) {
+        Ticket ticket = findOwnTicket(numero, utilisateur, "You cannot access this ticket");
+        return etapes.findByTicketOrderByOrdre(ticket).stream().map(ParcoursResponse::from).toList();
+    }
+
     // ---------- Agent ----------
 
     @Transactional(readOnly = true)

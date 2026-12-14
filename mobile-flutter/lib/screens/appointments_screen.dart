@@ -1,7 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/api_client.dart';
+import '../services/client_api.dart';
 import '../theme/rail_theme.dart';
 import '../widgets/illustrations.dart';
+import '../widgets/load_view.dart';
 import '../widgets/rail_widgets.dart';
 
 class AppointmentsScreen extends StatefulWidget {
@@ -14,8 +17,9 @@ class AppointmentsScreen extends StatefulWidget {
 class _AppointmentsScreenState extends State<AppointmentsScreen> {
   DateTime selectedDate = DateTime.now().add(const Duration(days: 1));
   String? selectedTime;
-  DateTime? bookedDate;
-  String? bookedTime;
+  bool sending = false;
+  // Change après une réservation : la liste est rechargée
+  int version = 0;
 
   final List<String> timeSlots = [
     '08:00',
@@ -26,16 +30,6 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     '14:00',
     '15:00',
   ];
-
-  String formatDate(DateTime date) {
-    const months = [
-      'janvier', 'février', 'mars', 'avril',
-      'mai', 'juin', 'juillet', 'août',
-      'septembre', 'octobre', 'novembre', 'décembre'
-    ];
-
-    return '${date.day} ${months[date.month - 1]} ${date.year}';
-  }
 
   Future<void> chooseDate() async {
     final DateTime? date = await showDatePicker(
@@ -53,8 +47,16 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     }
   }
 
-  void bookAppointment() {
-    if (selectedTime == null) {
+  // Un créneau déjà passé aujourd'hui n'est pas proposé
+  bool isPast(String time) {
+    final hour = int.parse(time.substring(0, 2));
+    return DateUtils.isSameDay(selectedDate, DateTime.now()) &&
+        hour <= DateTime.now().hour;
+  }
+
+  Future<void> bookAppointment() async {
+    final time = selectedTime;
+    if (time == null || isPast(time)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Choisissez d’abord un créneau.'),
@@ -63,10 +65,28 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
       return;
     }
 
+    final date = selectedDate;
+    // Un créneau dure une heure
+    final end =
+        '${(int.parse(time.substring(0, 2)) + 1).toString().padLeft(2, '0')}:00';
+    setState(() => sending = true);
+    final ok = await runAction(
+      context,
+      () => ApiClient.post('/api/appointments', {
+        'dateRendezVous': date.toIso8601String().substring(0, 10),
+        'heureDebut': time,
+        'heureFin': end,
+      }),
+    );
+    if (!mounted) return;
     setState(() {
-      bookedDate = selectedDate;
-      bookedTime = selectedTime;
+      sending = false;
+      if (ok) {
+        selectedTime = null;
+        version++;
+      }
     });
+    if (!ok) return;
 
     showDialog(
       context: context,
@@ -75,8 +95,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
             color: RailColors.emerald, size: 48),
         title: const Text('Rendez-vous enregistré'),
         content: Text(
-          'Votre rendez-vous (démonstration) est prévu le '
-          '${formatDate(selectedDate)} à $selectedTime.',
+          'Votre rendez-vous est prévu le ${frDate(date)} à $time.',
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -89,15 +108,43 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
     );
   }
 
-  void cancelAppointment() {
-    setState(() {
-      bookedDate = null;
-      bookedTime = null;
-      selectedTime = null;
-    });
+  Future<void> cancelAppointment(int id, Future<void> Function() reload) async {
+    final ok = await runAction(
+        context, () => ApiClient.put('/api/appointments/$id/cancel'));
+    await reload();
+    if (ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Rendez-vous annulé.')),
+      );
+    }
+  }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Rendez-vous annulé.')),
+  Widget _appointment(Json rdv, Future<void> Function() reload) {
+    final date = DateTime.parse(rdv['dateRendezVous']);
+    final upcoming = rdv['statut'] == 'CONFIRMED' &&
+        !date.isBefore(DateUtils.dateOnly(DateTime.now()));
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: RailCard(
+        shadow: upcoming,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RailBadge(statusLabel(rdv['statut'])),
+            const SizedBox(height: 12),
+            Text(frDate(date), style: RailText.title(21)),
+            Text('Heure : ${(rdv['heureDebut'] as String).substring(0, 5)}',
+                style: RailText.secondary),
+            if (upcoming) ...[
+              const SizedBox(height: 14),
+              OutlinedButton(
+                onPressed: () => cancelAppointment(rdv['idRdv'], reload),
+                child: const Text('Annuler le rendez-vous'),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 
@@ -114,31 +161,23 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
               subtitle: 'Choisissez une date et une heure.',
             ),
             const SizedBox(height: 24),
-            Text('Votre rendez-vous', style: RailText.title(19)),
+            Text('Mes rendez-vous', style: RailText.title(19)),
             const SizedBox(height: 12),
-            if (bookedDate != null)
-              RailCard(
-                shadow: true,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const RailBadge('Confirmé (démonstration)'),
-                    const SizedBox(height: 12),
-                    Text(formatDate(bookedDate!), style: RailText.title(21)),
-                    Text('Heure : $bookedTime', style: RailText.secondary),
-                    const SizedBox(height: 14),
-                    OutlinedButton(
-                      onPressed: cancelAppointment,
-                      child: const Text('Annuler le rendez-vous'),
+            LoadView<List<Json>>(
+              key: ValueKey(version),
+              load: ClientApi.appointments,
+              builder: (context, list, reload) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (list.isEmpty)
+                    const RailNote(
+                      "Vous n'avez pas encore de rendez-vous.",
+                      icon: Icons.event_busy_outlined,
                     ),
-                  ],
-                ),
-              )
-            else
-              const RailNote(
-                "Vous n'avez pas encore de rendez-vous.",
-                icon: Icons.event_busy_outlined,
+                  for (final rdv in list) _appointment(rdv, reload),
+                ],
               ),
+            ),
             const SizedBox(height: 24),
             Text('Choisissez une date', style: RailText.title(19)),
             const SizedBox(height: 12),
@@ -151,7 +190,7 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                       color: RailColors.greenDark),
                   const SizedBox(width: 14),
                   Expanded(
-                    child: Text(formatDate(selectedDate),
+                    child: Text(frDate(selectedDate),
                         style: RailText.body(16, weight: FontWeight.w600)),
                   ),
                   const Icon(Icons.keyboard_arrow_down,
@@ -182,25 +221,20 @@ class _AppointmentsScreenState extends State<AppointmentsScreen> {
                   labelStyle: RailText.body(14,
                       weight: FontWeight.w700,
                       color: isSelected ? Colors.white : RailColors.ink),
-                  onSelected: (_) {
-                    setState(() {
-                      selectedTime = time;
-                    });
-                  },
+                  onSelected: isPast(time)
+                      ? null
+                      : (_) {
+                          setState(() {
+                            selectedTime = time;
+                          });
+                        },
                 );
               }).toList(),
             ),
             const SizedBox(height: 28),
             ElevatedButton(
-              onPressed: bookedDate == null ? bookAppointment : null,
-              child: const Text('Confirmer le rendez-vous'),
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Démonstration : les disponibilités ne sont pas connectées au '
-              'Service des Mines.',
-              textAlign: TextAlign.center,
-              style: RailText.secondary,
+              onPressed: sending ? null : bookAppointment,
+              child: Text(sending ? 'Envoi…' : 'Confirmer le rendez-vous'),
             ),
           ],
         ),
