@@ -13,6 +13,8 @@ class ClientApi {
   static Future<Json> queue(String numero) => _object('/api/queue/$numero');
   static Future<List<Json>> parcours(String numero) =>
       _list('/api/queue/$numero/parcours');
+  static Future<Json> smartVisit(String idService) =>
+      _object('/api/smart-visit/$idService');
   static Future<List<Json>> appointments() => _list('/api/appointments/my');
   static Future<List<Json>> notifications() => _list('/api/notifications');
 
@@ -47,6 +49,10 @@ String statusLabel(String statut) =>
       'CONFIRMED': 'Confirmé',
     }[statut] ??
     statut;
+
+/// Origine du temps estimé : le modèle d'IA ou la formule de repli.
+String estimationLabel(String? source) =>
+    source == 'IA' ? 'estimé par l’IA' : 'estimation simple';
 
 String frDate(DateTime date) {
   const months = [

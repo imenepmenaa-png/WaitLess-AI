@@ -16,6 +16,8 @@ class SmartVisitScreen extends StatefulWidget {
 class _SmartVisitScreenState extends State<SmartVisitScreen> {
 
   String? selectedService;
+  // Change à chaque demande : l'analyse est relancée
+  int analysis = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -52,8 +54,10 @@ class _SmartVisitScreenState extends State<SmartVisitScreen> {
                           child: Text(service['nomService']),
                         ),
                     ],
-                    onChanged: (value) =>
-                        setState(() => selectedService = value),
+                    onChanged: (value) => setState(() {
+                      selectedService = value;
+                      analysis = 0;
+                    }),
                   ),
                 ),
               ),
@@ -63,7 +67,7 @@ class _SmartVisitScreenState extends State<SmartVisitScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Ce que fera SmartVisit', style: RailText.title(17)),
+                  Text('Ce que fait SmartVisit', style: RailText.title(17)),
                   const SizedBox(height: 14),
                   _feature(Icons.groups_outlined, "Estimer l'affluence"),
                   _feature(Icons.access_time, "Estimer votre temps d'attente"),
@@ -74,17 +78,54 @@ class _SmartVisitScreenState extends State<SmartVisitScreen> {
             ),
             const SizedBox(height: 22),
             ElevatedButton.icon(
-              onPressed: null,
+              onPressed: selectedService == null
+                  ? null
+                  : () => setState(() => analysis++),
               icon: const Icon(Icons.auto_awesome_outlined),
               label: const Text('Analyser ma visite'),
             ),
-            const SizedBox(height: 14),
-            const RailNote(
-              "L'analyse n'est pas encore disponible : elle arrivera avec "
-              "l'intelligence artificielle.",
-            ),
+            if (analysis > 0) ...[
+              const SizedBox(height: 22),
+              LoadView<Json>(
+                key: ValueKey((selectedService, analysis)),
+                load: () => ClientApi.smartVisit(selectedService!),
+                builder: (context, result, reload) => _result(result),
+              ),
+            ],
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _result(Json result) {
+    final int? minutes = result['tempsAttenteEstime'];
+    final int waiting = result['personnesEnAttente'];
+    final affluence = const {
+          'FAIBLE': 'Affluence faible',
+          'MOYENNE': 'Affluence moyenne',
+          'ELEVEE': 'Affluence élevée',
+        }[result['affluence']] ??
+        '';
+    return RailCard(
+      shadow: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          RailBadge(affluence),
+          const SizedBox(height: 8),
+          Text(
+              '$waiting ${waiting > 1 ? 'personnes' : 'personne'} en attente',
+              style: RailText.secondary),
+          const SizedBox(height: 14),
+          if (minutes != null) ...[
+            RailStat('Temps d’attente', '≈ $minutes min'),
+            Text(estimationLabel(result['source']), style: RailText.secondary),
+            const SizedBox(height: 14),
+          ],
+          Text(result['conseil'],
+              style: RailText.title(17, color: RailColors.greenDark)),
+        ],
       ),
     );
   }

@@ -21,6 +21,12 @@ public interface EtapeParcoursRepository extends JpaRepository<EtapeParcours, Lo
 
     List<EtapeParcours> findByTicketOrderByOrdre(Ticket ticket);
 
+    long countByStatutAndGuichetIsNullAndTicket_Service_IdService(EtapeStatus statut, String serviceId);
+
+    // Historique des attentes observées d'un service
+    List<EtapeParcours> findByOrdreAndHeureAppelNotNullAndTicket_Service_IdService(
+            Integer ordre, String serviceId);
+
     long countByStatutAndGuichetAndIdLessThan(
             EtapeStatus statut, Guichet guichet, Long id);
 

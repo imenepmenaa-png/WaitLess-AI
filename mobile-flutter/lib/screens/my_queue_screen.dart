@@ -146,6 +146,14 @@ class _MyQueueScreenState extends State<MyQueueScreen> {
                   ],
                 ),
               ),
+              if (waiting) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Temps d’attente : '
+                  '${estimationLabel(data.queue['sourceEstimation'])}',
+                  style: RailText.secondary,
+                ),
+              ],
               const SizedBox(height: 24),
               Text('Votre parcours', style: RailText.title(19)),
               const SizedBox(height: 12),

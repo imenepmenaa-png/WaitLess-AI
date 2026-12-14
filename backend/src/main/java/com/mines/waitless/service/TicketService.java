@@ -35,11 +35,12 @@ public class TicketService {
     private final ServiceRepository services;
     private final NotificationService notifications;
     private final NotificationProducer producer;
+    private final EstimationService estimations;
 
     public TicketService(TicketRepository tickets, EtapeParcoursRepository etapes,
                          TransfertGuichetRepository transferts, GuichetRepository guichets,
                          ServiceRepository services, NotificationService notifications,
-                         NotificationProducer producer) {
+                         NotificationProducer producer, EstimationService estimations) {
         this.tickets = tickets;
         this.etapes = etapes;
         this.transferts = transferts;
@@ -47,6 +48,7 @@ public class TicketService {
         this.services = services;
         this.notifications = notifications;
         this.producer = producer;
+        this.estimations = estimations;
     }
 
     // ---------- Client ----------
@@ -89,7 +91,7 @@ public class TicketService {
         String guichet = ticket.getGuichet() == null ? null : ticket.getGuichet().getNumero();
 
         if (ticket.getStatut() != TicketStatus.WAITING) {
-            return new QueueResponse(ticket.getNumero(), ticket.getStatut(), 0, 0, 0, guichet);
+            return new QueueResponse(ticket.getNumero(), ticket.getStatut(), 0, 0, 0, guichet, null);
         }
 
         EtapeParcours etape = ticket.getEtapeCourante();
@@ -99,9 +101,13 @@ public class TicketService {
                 : etapes.countByStatutAndGuichetAndIdLessThan(
                         EtapeStatus.WAITING, etape.getGuichet(), etape.getId());
         Integer duree = ticket.getService().getDureeMoyenneMinutes();
-
+        // Le modèle apprend sur la file d'un service : un client transféré, prioritaire
+        // à un guichet précis, garde l'estimation simple
+        Estimation estimation = etape.getGuichet() == null
+                ? estimations.estimer(ticket.getService(), devant)
+                : EstimationService.simple(devant, duree == null ? 0 : duree, 1);
         return new QueueResponse(ticket.getNumero(), ticket.getStatut(), devant + 1, devant,
-                devant * (duree == null ? 0 : duree), guichet);
+                estimation.minutes(), guichet, estimation.source());
     }
 
     @Transactional(readOnly = true)

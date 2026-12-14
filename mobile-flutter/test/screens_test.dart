@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frontend/screens/home_screen.dart';
 import 'package:frontend/screens/my_queue_screen.dart';
+import 'package:frontend/screens/smart_visit_screen.dart';
 import 'package:frontend/services/api_client.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -26,6 +27,18 @@ const _responses = <String, Object>{
     'personnesDevant': 2,
     'tempsAttenteEstimee': 10,
     'guichet': 'G2',
+    'sourceEstimation': 'SIMPLE',
+  },
+  '/api/services': [
+    {'idService': 's1', 'nomService': 'Carte grise'},
+  ],
+  '/api/smart-visit/s1': {
+    'affluence': 'MOYENNE',
+    'personnesEnAttente': 4,
+    'guichetsOuverts': 1,
+    'tempsAttenteEstime': 18,
+    'source': 'IA',
+    'conseil': 'Meilleur moment : demain vers 9 h',
   },
   '/api/queue/TCK-TEST/parcours': [
     {'ordre': 1, 'guichet': 'G1', 'statut': 'COMPLETED'},
@@ -73,6 +86,22 @@ void main() {
     expect(find.text('Transfert · En attente'), findsOneWidget);
     expect(find.text('Annuler le ticket'), findsOneWidget);
     await _close(tester);
+  });
+
+  testWidgets('smart visit shows the crowd, the estimate and the advice',
+      (tester) async {
+    await _show(tester, const SmartVisitScreen());
+    await tester.tap(find.text('Choisissez un service'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Carte grise').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Analyser ma visite'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Affluence moyenne'), findsOneWidget);
+    expect(find.text('≈ 18 min'), findsOneWidget);
+    expect(find.text('estimé par l’IA'), findsOneWidget);
+    expect(find.text('Meilleur moment : demain vers 9 h'), findsOneWidget);
   });
 
   testWidgets('an unreachable server shows an error and a retry button',

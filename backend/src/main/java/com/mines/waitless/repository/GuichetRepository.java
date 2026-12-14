@@ -22,5 +22,8 @@ public interface GuichetRepository extends JpaRepository<Guichet, Integer> {
             + "and lower(g.numero) = lower(?2) and (?3 is null or g.idGuichet <> ?3)")
     boolean numeroUtilise(Integer organisationId, String numero, Integer idExclu);
 
+    long countByActifTrueAndStatutAndServices_IdService(
+            com.mines.waitless.entity.GuichetStatus statut, String idService);
+
     long countByActifTrueAndStatut(com.mines.waitless.entity.GuichetStatus statut);
 }

@@ -131,6 +131,26 @@ class QueueIntegrationTest {
     }
 
     @Test
+    void smartVisitFallsBackToTheSimpleEstimate() throws Exception {
+        String numero = takeTicket(client);
+        call(GET, "/api/queue/" + numero, client, null)
+                .andExpect(jsonPath("$.sourceEstimation").value("SIMPLE"));
+        // Une personne en attente, 5 minutes, un seul guichet ; ni IA ni horaires
+        call(GET, "/api/smart-visit/" + serviceId, other, null)
+                .andExpect(jsonPath("$.affluence").value("FAIBLE"))
+                .andExpect(jsonPath("$.tempsAttenteEstime").value(5))
+                .andExpect(jsonPath("$.source").value("SIMPLE"))
+                .andExpect(jsonPath("$.conseil").value("Venez maintenant"));
+
+        guichets.findById(counter1.getIdGuichet()).orElseThrow().setStatut(GuichetStatus.CLOSED);
+        call(GET, "/api/smart-visit/" + serviceId, other, null)
+                .andExpect(jsonPath("$.tempsAttenteEstime").doesNotExist())
+                .andExpect(jsonPath("$.conseil").value(
+                        "Aucun guichet ouvert. Pas assez de données pour conseiller un meilleur moment"));
+        call(GET, "/api/smart-visit/inconnu", client, null).andExpect(status().isNotFound());
+    }
+
+    @Test
     void transferKeepsTheTicketAndGivesPriority() throws Exception {
         String first = takeTicket(client);
         call(POST, "/api/agent/next", agent1, null).andExpect(jsonPath("$.numero").value(first));

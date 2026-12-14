@@ -364,6 +364,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 : '${queue['guichet'] ?? '—'}',
                             style: RailText.title(22,
                                 color: RailColors.greenDark)),
+                        if (waiting)
+                          Text(estimationLabel(queue['sourceEstimation']),
+                              style: RailText.body(11)),
                       ],
                     ),
                   ),

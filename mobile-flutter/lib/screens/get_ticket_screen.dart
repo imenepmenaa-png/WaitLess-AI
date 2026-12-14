@@ -126,6 +126,12 @@ class _GetTicketScreenState extends State<GetTicketScreen> {
                       ],
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Temps d’attente : '
+                    '${estimationLabel(queue['sourceEstimation'])}',
+                    style: RailText.secondary,
+                  ),
                 ],
               ),
             ),
