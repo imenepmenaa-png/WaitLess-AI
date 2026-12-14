@@ -1,4 +1,4 @@
-"""API du service IA : POST /predict, appelée uniquement par Spring Boot."""
+"""API du service IA : POST /predict et /assistant, appelée uniquement par Spring Boot."""
 
 import logging
 import os
@@ -9,6 +9,7 @@ import pymysql
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
+from assistant import trouver
 from model import DonneesInsuffisantes, Modele, construire_exemples
 
 # Le modèle est réentraîné au plus toutes les 5 minutes, pour suivre les nouveaux tickets
@@ -23,7 +24,7 @@ REQUETE = """
     where e.ordre = 1
 """
 
-app = FastAPI(title="WaitLess AI - temps d'attente")
+app = FastAPI(title="WaitLess AI - service IA")
 cache = {"modele": None, "date": 0.0}
 
 
@@ -84,3 +85,22 @@ def predict(demande: Demande):
         # Pas de détail dans la réponse ni dans les logs (identifiants, données)
         logging.warning("Base de données injoignable")
         return {"disponible": False, "raison": "base de données injoignable"}
+
+
+class Procedure(BaseModel):
+    id: int
+    nom: str
+    description: str | None = None
+    motsCles: str | None = None
+
+
+class Question(BaseModel):
+    texte: str = Field(min_length=1, max_length=300)
+    procedures: list[Procedure]
+
+
+@app.post("/assistant")
+def assistant(question: Question):
+    # La liste des démarches vient de Spring Boot : ce point d'accès ne lit pas la base
+    procedure_id, score = trouver(question.texte, [p.model_dump() for p in question.procedures])
+    return {"procedureId": procedure_id, "score": score}

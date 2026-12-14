@@ -20,6 +20,10 @@ public class Procedure {
 
     private Integer dureeEstimee;
 
+    // Mots que le citoyen peut employer (VoiceDoc), séparés par des espaces
+    @Column(length = 500)
+    private String motsCles;
+
     @Column(nullable = false, columnDefinition = "boolean default true")
     private boolean actif = true;
 
@@ -63,6 +67,14 @@ public class Procedure {
 
     public void setDureeEstimee(Integer dureeEstimee) {
         this.dureeEstimee = dureeEstimee;
+    }
+
+    public String getMotsCles() {
+        return motsCles;
+    }
+
+    public void setMotsCles(String motsCles) {
+        this.motsCles = motsCles;
     }
 
     public List<EtapeProcedure> getEtapes() {

@@ -169,6 +169,7 @@ CREATE TABLE `procedures` (
   `actif` tinyint(1) NOT NULL DEFAULT 1,
   `description` varchar(255) DEFAULT NULL,
   `duree_estimee` int(11) DEFAULT NULL,
+  `mots_cles` varchar(500) DEFAULT NULL,
   `nom` varchar(255) NOT NULL,
   `service_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id_procedure`),
@@ -352,13 +353,13 @@ INSERT INTO guichet_services (guichet_id, service_id) VALUES
 (5, 'SRV-DUPLICATA');
 
 -- ---------- Démarches ----------
-INSERT INTO procedures (id_procedure, nom, description, duree_estimee, actif, service_id) VALUES
-(1, 'Immatriculation d’un véhicule neuf', 'Obtenir la carte grise d’un véhicule neuf ou importé.', 30, 1, 'SRV-IMMAT'),
-(2, 'Mutation de propriété', 'Mettre la carte grise au nom du nouveau propriétaire.', 25, 1, 'SRV-MUTATION'),
-(3, 'Duplicata de carte grise', 'Remplacer une carte grise perdue, volée ou détériorée.', 15, 1, 'SRV-DUPLICATA'),
-(4, 'Renouvellement du permis de conduire', 'Renouveler un permis arrivé à expiration.', 15, 1, 'SRV-PERMIS'),
-(5, 'Duplicata du permis de conduire', 'Remplacer un permis perdu ou volé.', 12, 1, 'SRV-PERMIS'),
-(6, 'Visite technique périodique', 'Contrôle obligatoire du véhicule.', 30, 1, 'SRV-VISITE');
+INSERT INTO procedures (id_procedure, nom, description, duree_estimee, actif, service_id, mots_cles) VALUES
+(1, 'Immatriculation d’un véhicule neuf', 'Obtenir la carte grise d’un véhicule neuf ou importé.', 30, 1, 'SRV-IMMAT', 'immatriculer immatriculation voiture neuve achat concessionnaire importation plaque'),
+(2, 'Mutation de propriété', 'Mettre la carte grise au nom du nouveau propriétaire.', 25, 1, 'SRV-MUTATION', 'mutation vente vendre vendu achat acheté voiture occasion'),
+(3, 'Duplicata de carte grise', 'Remplacer une carte grise perdue, volée ou détériorée.', 15, 1, 'SRV-DUPLICATA', 'renouveler renouvellement refaire carte grise perdu perte vol abîmée déchirée duplicata'),
+(4, 'Renouvellement du permis de conduire', 'Renouveler un permis arrivé à expiration.', 15, 1, 'SRV-PERMIS', 'renouveler permis expiré périmé fin validité prolonger'),
+(5, 'Duplicata du permis de conduire', 'Remplacer un permis perdu ou volé.', 12, 1, 'SRV-PERMIS', 'refaire permis perdu perte vol volé duplicata'),
+(6, 'Visite technique périodique', 'Contrôle obligatoire du véhicule.', 30, 1, 'SRV-VISITE', 'visite technique contrôle voiture vignette vérification freins');
 
 -- ---------- Étapes de chaque démarche, avec le guichet concerné ----------
 INSERT INTO etapes_procedure (id_etape, procedure_id, ordre, libelle, duree_estimee, guichet_id) VALUES

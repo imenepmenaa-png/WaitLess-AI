@@ -1,6 +1,6 @@
 # ai-service
 
-Service Python (FastAPI + scikit-learn) qui estime le temps d'attente. Appelé uniquement par le backend Spring Boot, sur `localhost:8000`.
+Service Python (FastAPI + scikit-learn) qui estime le temps d'attente et reconnaît la démarche demandée (VoiceDoc). Appelé uniquement par le backend Spring Boot, sur `localhost:8000`.
 
 ## Lancement (PowerShell, depuis `ai-service/`)
 
@@ -25,7 +25,7 @@ La base est lue avec `DB_USERNAME` et `DB_PASSWORD` de `backend/.env`. Autres va
 Tests (sans base) :
 
 ```powershell
-.\.venv\Scripts\python.exe -m unittest
+.\.venv\Scripts\python.exe -m pytest
 ```
 
 ## `POST /predict`
@@ -53,3 +53,18 @@ Documentation interactive : <http://localhost:8000/docs>.
 - **Seuils** : au moins 30 exemples au total et 5 pour le service demandé, et une heure comprise dans celles de l'historique, sinon `disponible: false`.
 
 Avec peu de données, la précision est faible et n'a pas été mesurée. Si la base contient les données de démonstration, le modèle apprend sur ces données fictives.
+
+## `POST /assistant` (VoiceDoc)
+
+Spring Boot envoie la phrase du client et les démarches de la base :
+
+```json
+{"texte": "je veux renouveler ma carte grise",
+ "procedures": [{"id": 3, "nom": "Duplicata de carte grise", "description": "...", "motsCles": "renouveler ..."}]}
+```
+
+Réponse : `{"procedureId": 3, "score": 0.564}`, ou `procedureId: null` si le score est sous le seuil.
+
+- **Méthode** : TF-IDF puis similarité cosinus, texte en minuscules et sans accents, mots courants ignorés.
+- **Seuil** : 0,24, réglé sur les 6 démarches de démonstration. À revoir si les démarches changent.
+- **Limites** : ni fautes de frappe, ni pluriels, ni synonymes absents des mots-clés.
