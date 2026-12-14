@@ -3,6 +3,7 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'services/api_client.dart';
 import 'services/auth_service.dart';
+import 'theme/rail_theme.dart';
 
 // Permet de changer d'écran depuis l'extérieur d'un widget (session expirée)
 final navigatorKey = GlobalKey<NavigatorState>();
@@ -30,11 +31,19 @@ class WaitLessApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'WaitLess AI',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF5F8FF),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF2563EB),
+      theme: railTheme(),
+      // Textes des composants Material (calendrier, boutons) en français
+      locale: const Locale('fr'),
+      supportedLocales: const [Locale('fr')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Sur un écran large (Chrome), l'application garde la largeur d'un mobile
+      builder: (context, child) => ColoredBox(
+        color: RailColors.background,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: child,
+          ),
         ),
       ),
       home: loggedIn ? const HomeScreen() : const LoginScreen(),

@@ -39,10 +39,10 @@ La file d'attente est dessinée comme un **rail de points** : chaque point gris 
 - **Badge statut** : pilule vert doux, texte `#00684B`, gras.
 - **Bouton principal** : fond `#00835F`, texte blanc ; secondaire : blanc avec bordure `#D6DBD5` ; sombre `#202522` pour confirmer.
 - **Tuile service** : carte blanche, icône dans un carré arrondi vert doux.
-- **Icônes** : traits simples (style Lucide), jamais d'emoji, pas de mascotte robot.
-- **Logo** : 2 points gris + anneau émeraude, texte « WaitLess **AI** » en Sora.
+- **Icônes** : traits simples (style Lucide), jamais d'emoji. Le robot SmartVisit et les illustrations (`docs/design/images/`) sont autorisés.
+- **Logo** : 2 points gris + anneau émeraude, texte « WaitLess **AI** » en Sora. Sur mobile : le « W » à trois têtes de la maquette.
 
 ## Écrans de référence
-- Mobile accueil : en-tête logo, salutation + photo de la mairie, carte ticket (numéro, statut, temps, rail, parcours), SmartVisit, services, prochain rendez-vous, navigation flottante.
+- **Mobile : la référence est `docs/design/images/exemple-mobile.png`** (elle remplace l'ancienne maquette d'accueil) : en-tête logo, illustration de la mairie, carte ticket avec parcours, carte SmartVisit avec le robot, tuiles « Mes services », bannière, navigation flottante (Accueil, Mes Tickets, Rendez-vous, Plus).
 - Mobile suivi : zone vert doux avec « 11 personnes » et le rail, carte ticket/attente/passage, parcours vertical, message de transfert, bouton « Me prévenir ».
 - Web agent « Comptoir » : menu latéral blanc, carte émeraude « Au guichet », statistiques, panneau **Transférer le client** (cartes de guichets), file « Le rail ».

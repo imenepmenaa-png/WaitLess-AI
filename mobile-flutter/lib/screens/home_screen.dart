@@ -7,6 +7,10 @@ import 'appointments_screen.dart';
 import 'smart_visit_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'procedure_details_screen.dart';
+import '../theme/rail_theme.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/rail_widgets.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -16,9 +20,6 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final Color blue = const Color(0xFF2563EB);
-  final Color navy = const Color(0xFF172B4D);
-  final Color background = const Color(0xFFF5F8FF);
 
   int selectedIndex = 0;
 
@@ -62,366 +63,304 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Row(
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 20),
           children: [
-            Container(
-              padding: const EdgeInsets.all(9),
-              decoration: BoxDecoration(
-                color: blue,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.access_time_filled,
-                color: Colors.white,
-                size: 23,
+            _header(),
+            _hero(),
+            // La carte ticket remonte sur l'illustration
+            Transform.translate(
+              offset: const Offset(0, -18),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: _ticketCard(),
               ),
             ),
-            const SizedBox(width: 10),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'WAITLESS',
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 17,
-                    letterSpacing: 1,
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _smartVisitCard(),
+                  const SizedBox(height: 22),
+                  Row(
+                    children: [
+                      const Icon(Icons.event_note_outlined,
+                          color: RailColors.action, size: 28),
+                      const SizedBox(width: 10),
+                      Text('Mes services', style: RailText.title(18)),
+                    ],
                   ),
-                ),
-                Text(
-                  'SERVICE DES MINES',
-                  style: TextStyle(
-                    color: blue,
-                    fontSize: 9,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1,
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      _tile(Icons.description, 'Vérifier mes\ndocuments',
+                          () => openPage(const ProcedureDetailsScreen())),
+                      const SizedBox(width: 10),
+                      _tile(Icons.event_available, 'Réserver un\nrendez-vous',
+                          () => openPage(const AppointmentsScreen())),
+                    ],
                   ),
-                ),
-              ],
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      _tile(Icons.bar_chart_rounded, 'Consulter ma\nfile d’attente',
+                          () => openPage(const MyQueueScreen())),
+                      const SizedBox(width: 10),
+                      _tile(Icons.support_agent, 'Plus\nd’infos',
+                          () => openPage(const ServicesScreen())),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _banner(),
+                ],
+              ),
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            onPressed: () => openPage(const NotificationsScreen()),
-            icon: Icon(
-              Icons.notifications_none_rounded,
-              color: navy,
-              size: 27,
+      ),
+      bottomNavigationBar: _bottomBar(),
+    );
+  }
+
+  Widget _header() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 14, 14, 0),
+      child: Row(
+        children: [
+          const Expanded(
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: RailLogo(subtitle: 'Votre temps compte'),
+              ),
             ),
           ),
-          const SizedBox(width: 8),
+          IconButton(
+            onPressed: () => openPage(const NotificationsScreen()),
+            tooltip: 'Notifications',
+            style: IconButton.styleFrom(backgroundColor: RailColors.surface),
+            icon: const Badge(
+              smallSize: 9,
+              child: Icon(Icons.notifications_none),
+            ),
+          ),
+          const SizedBox(width: 6),
+          InkWell(
+            onTap: () => openPage(const ProfileScreen()),
+            borderRadius: BorderRadius.circular(30),
+            child: const Row(
+              children: [
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: RailColors.softGreen,
+                  child: Icon(Icons.person, color: RailColors.greenDark),
+                ),
+                Icon(Icons.keyboard_arrow_down, size: 20),
+              ],
+            ),
+          ),
         ],
       ),
+    );
+  }
 
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 25),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Hello, Welcome! 👋',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 7),
-
-              const Text(
-                'Your public service, made simpler.',
-                style: TextStyle(
-                  color: Colors.black54,
-                  fontSize: 14,
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // SERVICE INFORMATION
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: blue.withValues(alpha: 0.12),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: blue.withValues(alpha: 0.1),
-                            borderRadius: BorderRadius.circular(13),
-                          ),
-                          child: Icon(
-                            Icons.account_balance_outlined,
-                            color: blue,
-                            size: 28,
-                          ),
-                        ),
-                        const SizedBox(width: 13),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'SERVICE DES MINES',
-                                style: TextStyle(
-                                  color: navy,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Public administration • Tunisia',
-                                style: TextStyle(
-                                  color: Colors.black54,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-
-                    const SizedBox(height: 18),
-
-                    const Text(
-                      'Manage your procedures without unnecessary waiting.',
-                      style: TextStyle(
-                        color: Colors.black54,
-                        height: 1.5,
-                        fontSize: 13,
-                      ),
-                    ),
-
-                    const SizedBox(height: 15),
-
-                    SizedBox(
-                      width: double.infinity,
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            openPage(const ServicesScreen()),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: blue,
-                          side: BorderSide(color: blue),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text('Explore services'),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              // MAIN ACTION
-
-              Text(
-                'What would you like to do?',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              GestureDetector(
-                onTap: () => openPage(const ServicesScreen()),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [blue, const Color(0xFF1745A5)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Row(
+  // Salutation à gauche, Service des Mines à droite
+  Widget _hero() {
+    return AspectRatio(
+      aspectRatio: 1.75,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const FadedImage(
+            RailImages.building,
+            begin: Alignment(-0.6, 0),
+            end: Alignment(0.45, 0),
+            alignment: Alignment(0, 0.52),
+            fade: 1,
+          ),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: 0.62,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 0, 0, 16),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Start a procedure',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 19,
-                              ),
-                            ),
-                            SizedBox(height: 8),
-                            Text(
-                              'Choose your service and request a ticket.',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                height: 1.4,
-                                fontSize: 12,
-                              ),
-                            ),
-                            SizedBox(height: 15),
-                            Text(
-                              'Explore now  →',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(
-                        Icons.directions_car_filled_outlined,
-                        color: Colors.white,
-                        size: 55,
+                      Text('Bonjour', style: RailText.title(28)),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Gérez votre visite facilement\net gagnez du temps.',
+                        style: RailText.body(14, weight: FontWeight.w500),
                       ),
                     ],
                   ),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-              const SizedBox(height: 27),
-
-              // QUICK ACCESS
-
-              Text(
-                'Quick access',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 19,
-                  fontWeight: FontWeight.bold,
-                ),
+  // Valeurs d'exemple : le ticket réel n'est pas encore lu depuis le backend
+  Widget _ticketCard() {
+    return RailCard(
+      radius: 26,
+      shadow: true,
+      padding: const EdgeInsets.all(8),
+      onTap: () => openPage(const MyQueueScreen()),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              gradient: const LinearGradient(
+                colors: [RailColors.softGreen, Color(0xFFEFF9F4)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
               ),
-
-              const SizedBox(height: 15),
-
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 1.25,
-                children: [
-                  _quickCard(
-                    Icons.confirmation_number_outlined,
-                    'My Queue',
-                    'Track your ticket',
-                    blue,
-                    () => openPage(const MyQueueScreen()),
+            ),
+            child: Row(
+              children: [
+                const CircleAvatar(
+                  radius: 28,
+                  backgroundColor: Color(0x80FFFFFF),
+                  child: RotationTransition(
+                    turns: AlwaysStoppedAnimation(-0.08),
+                    child: Icon(Icons.confirmation_number,
+                        color: RailColors.emerald, size: 34),
                   ),
-                  _quickCard(
-                    Icons.calendar_month_outlined,
-                    'Appointments',
-                    'Plan your visit',
-                    const Color(0xFF16A34A),
-                    () => openPage(const AppointmentsScreen()),
-                  ),
-                  _quickCard(
-                    Icons.auto_awesome,
-                    'SmartVisit AI',
-                    'Plan when to leave',
-                    const Color(0xFF7C3AED),
-                    () => openPage(const SmartVisitScreen()),
-                  ),
-                  _quickCard(
-                    Icons.notifications_active_outlined,
-                    'Notifications',
-                    'Stay up to date',
-                    const Color(0xFFE59A20),
-                    () => openPage(const NotificationsScreen()),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 25),
-
-              // SMART VISIT INFORMATION
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF1FF),
-                  borderRadius: BorderRadius.circular(18),
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.lightbulb_outline,
-                      color: blue,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 13),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Save time with SmartVisit',
-                            style: TextStyle(
-                              color: navy,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const SizedBox(height: 5),
-                          const Text(
-                            'Get an estimated waiting time and plan your visit.',
-                            style: TextStyle(
-                              color: Colors.black54,
-                              fontSize: 12,
-                              height: 1.4,
-                            ),
-                          ),
-                        ],
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 6,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Numéro (exemple)', style: RailText.body(12)),
+                      FittedBox(
+                        child: Text('A-024',
+                            style: RailText.title(36,
+                                color: RailColors.greenDark)),
                       ),
+                      const RailBadge('● En attente'),
+                    ],
+                  ),
+                ),
+                Container(
+                  width: 1,
+                  height: 66,
+                  margin: const EdgeInsets.symmetric(horizontal: 10),
+                  color: RailColors.dot,
+                ),
+                Expanded(
+                  flex: 5,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.access_time,
+                                size: 18, color: RailColors.action),
+                            const SizedBox(width: 5),
+                            Text('Temps estimé', style: RailText.body(12)),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
+                        Text('≈ 35 min',
+                            style: RailText.title(22,
+                                color: RailColors.greenDark)),
+                      ],
                     ),
-                    IconButton(
-                      onPressed: () =>
-                          openPage(const SmartVisitScreen()),
-                      icon: Icon(Icons.arrow_forward, color: blue),
-                    ),
-                  ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          const ParcoursSteps(
+            steps: [
+              'Accueil',
+              'Vérification\ndocuments',
+              'Traitement',
+              'Guichet\nfinal',
+            ],
+            current: 1,
+          ),
+          const SizedBox(height: 6),
+        ],
+      ),
+    );
+  }
+
+  Widget _smartVisitCard() {
+    return RailCard(
+      color: RailColors.softGreen,
+      padding: EdgeInsets.zero,
+      onTap: () => openPage(const SmartVisitScreen()),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: SizedBox(
+          height: 138,
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 126,
+                height: 138,
+                child: FadedImage(
+                  RailImages.robot,
+                  begin: Alignment.centerRight,
+                  end: Alignment.centerLeft,
+                  fade: 0.4,
                 ),
               ),
-
-              const SizedBox(height: 15),
-
-              Center(
-                child: Text(
-                  'WAITLESS AI • SERVICE DES MINES',
-                  style: TextStyle(
-                    color: Colors.grey.shade500,
-                    fontSize: 10,
-                    letterSpacing: 1,
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 10, 12, 10),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        child: Row(
+                          children: [
+                            Text('SmartVisit AI',
+                                style: RailText.title(17,
+                                    color: RailColors.onSoftGreen)),
+                            const SizedBox(width: 6),
+                            const Icon(Icons.auto_awesome,
+                                size: 16, color: RailColors.action),
+                          ],
+                        ),
+                      ),
+                      Text('Dois-je venir maintenant ?',
+                          style: RailText.body(13,
+                              color: RailColors.onSoftGreen)),
+                      const SizedBox(height: 8),
+                      FittedBox(
+                        child: OutlinedButton.icon(
+                          onPressed: () => openPage(const SmartVisitScreen()),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            foregroundColor: RailColors.greenDark,
+                            side: const BorderSide(color: RailColors.action),
+                            minimumSize: const Size(64, 44),
+                          ),
+                          icon: const Icon(Icons.help_outline, size: 18),
+                          label: const Text('Poser une question'),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -429,82 +368,145 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
+    );
+  }
 
-      // BOTTOM NAVIGATION
-
-      bottomNavigationBar: NavigationBar(
-        backgroundColor: Colors.white,
-        indicatorColor: blue.withValues(alpha: 0.12),
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onBottomTap,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.confirmation_number_outlined),
-            selectedIcon: Icon(Icons.confirmation_number),
-            label: 'Queue',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'Bookings',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-        ],
+  Widget _tile(IconData icon, String label, VoidCallback onTap) {
+    return Expanded(
+      child: RailCard(
+        radius: 20,
+        shadow: true,
+        padding: const EdgeInsets.fromLTRB(12, 14, 6, 14),
+        onTap: onTap,
+        child: Row(
+          children: [
+            Icon(icon, color: RailColors.action, size: 30),
+            const SizedBox(width: 10),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(label,
+                    style: RailText.body(13, weight: FontWeight.w600)),
+              ),
+            ),
+            const Icon(Icons.chevron_right, size: 20),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _quickCard(
-    IconData icon,
-    String title,
-    String subtitle,
-    Color color,
-    VoidCallback onTap,
-  ) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(17),
+  Widget _banner() {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(24),
       child: Container(
-        padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(
-            color: Colors.black.withValues(alpha: 0.05),
-          ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
+        height: 96,
+        color: RailColors.softGreen,
+        child: Stack(
           children: [
-            Icon(icon, color: color, size: 27),
-            const SizedBox(height: 12),
-            Text(
-              title,
-              style: TextStyle(
-                color: navy,
-                fontWeight: FontWeight.bold,
-                fontSize: 14,
-              ),
+            const Positioned(
+              top: 0,
+              bottom: 0,
+              right: 0,
+              width: 150,
+              child: FadedImage(RailImages.city),
             ),
-            const SizedBox(height: 5),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                color: Colors.black54,
-                fontSize: 11,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 90, 0),
+              child: Row(
+                children: [
+                  const Icon(Icons.timer_outlined,
+                      color: RailColors.emerald, size: 46),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Avec ',
+                          children: [
+                            TextSpan(
+                              text: 'WaitLess AI',
+                              style: RailText.body(14,
+                                  weight: FontWeight.w800),
+                            ),
+                            const TextSpan(
+                                text: ',\nvotre temps est précieux'),
+                          ],
+                        ),
+                        style: RailText.body(14),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  // Navigation flottante : élément actif souligné
+  Widget _bottomBar() {
+    const items = [
+      (Icons.home_filled, 'Accueil'),
+      (Icons.confirmation_number_outlined, 'Mes Tickets'),
+      (Icons.event_note_outlined, 'Rendez-vous'),
+      (Icons.more_horiz, 'Plus'),
+    ];
+    return SafeArea(
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: railShadow,
+        ),
+        child: Material(
+          color: RailColors.surface,
+          borderRadius: BorderRadius.circular(28),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              children: [
+                for (var i = 0; i < items.length; i++)
+                  Expanded(
+                    child: InkWell(
+                      onTap: () => onBottomTap(i),
+                      borderRadius: BorderRadius.circular(20),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(items[i].$1,
+                              color: i == selectedIndex
+                                  ? RailColors.action
+                                  : RailColors.secondary),
+                          const SizedBox(height: 2),
+                          Text(
+                            items[i].$2,
+                            style: RailText.body(11,
+                                weight: FontWeight.w600,
+                                color: i == selectedIndex
+                                    ? RailColors.greenDark
+                                    : RailColors.secondary),
+                          ),
+                          const SizedBox(height: 3),
+                          Container(
+                            width: 34,
+                            height: 3,
+                            color: i == selectedIndex
+                                ? RailColors.action
+                                : Colors.transparent,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

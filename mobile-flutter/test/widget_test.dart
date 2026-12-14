@@ -19,7 +19,7 @@ void main() {
     await tester.pumpWidget(const WaitLessApp());
     await tester.pumpAndSettle();
 
-    expect(find.text('Welcome back!'), findsOneWidget);
+    expect(find.text('Bon retour'), findsOneWidget);
   });
 
   test('a client gets a session', () async {

@@ -28,6 +28,7 @@ Cahier des charges complet : `cahier-des-charges.md` (à lire seulement si néce
 - Phase 4b : faite (web-angular). Identité Le Rail dans styles.scss (variables, .btn .card .badge .logo .rail), page d'accueil = connexion, menus Admin/Agent ; build et 24 tests OK. La disposition « comptoir » (carte Au guichet, transfert, file en rail) reste à faire avec les vraies données.
 - Phase 4c : faite (web-angular). Pages admin branchées (services, guichets, procédures, horaires, agents, statistiques, tableau de bord) via AdminApi + EtatPage, testées avec le backend. Tickets, rendez-vous et paramètres : aucune API admin, affichés « pas encore disponible ». Pages agent encore simulées.
 - Phase 5a : faite (mobile-flutter). Couche API (`services/api_client.dart`, baseUrl dans `config.dart`), connexion/inscription CLIENT seulement, session conservée, déconnexion ; CORS autorise localhost:5000 ; analyze et 4 tests OK. Les autres écrans restent simulés ; design en 5b.
+- Phase 5b : faite (mobile-flutter). Identité Le Rail (`theme/rail_theme.dart`, `widgets/rail_widgets.dart`, paquet `google_fonts`), textes en français ; analyze et 4 tests OK. Données des écrans toujours simulées, marquées « Exemple ». Design mobile aligné sur `docs/design/images/exemple-mobile.png` (images dans `assets/images/`, `widgets/illustrations.dart`, robot autorisé).
 
 ## Kafka (notifications uniquement)
 - `docker-compose.yml` (racine) : un broker KRaft sur localhost:9092. Backend : `spring-boot-starter-kafka`, package `com.mines.waitless.kafka`.

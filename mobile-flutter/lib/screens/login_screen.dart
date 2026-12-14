@@ -1,13 +1,12 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../services/api_client.dart';
+import '../theme/rail_theme.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/rail_widgets.dart';
 import '../services/auth_service.dart';
 import 'signup_screen.dart';
 import 'home_screen.dart';
-
-const Color navy = Color(0xFF102A56);
-const Color blue = Color(0xFF2563EB);
-const Color lightBlue = Color(0xFFEAF2FF);
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -56,8 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
+          backgroundColor: RailColors.error,
         ),
       );
     } finally {
@@ -77,15 +75,8 @@ class _LoginScreenState extends State<LoginScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.w600,
-            fontSize: 14,
-          ),
-        ),
-        const SizedBox(height: 9),
+        Text(label, style: RailText.body(13, weight: FontWeight.w600)),
+        const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           obscureText: password && hidePassword,
@@ -94,11 +85,7 @@ class _LoginScreenState extends State<LoginScreen> {
               : TextInputType.emailAddress,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFF9AA8BC),
-              fontSize: 14,
-            ),
-            prefixIcon: Icon(icon, color: blue, size: 21),
+            prefixIcon: Icon(icon, size: 21),
             suffixIcon: password
                 ? IconButton(
                     onPressed: () {
@@ -108,43 +95,20 @@ class _LoginScreenState extends State<LoginScreen> {
                       hidePassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: Colors.grey,
+                      color: RailColors.secondary,
                     ),
                   )
                 : null,
-            filled: true,
-            fillColor: const Color(0xFFF5F8FE),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 16,
-              vertical: 18,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(
-                color: Color(0xFFE5ECF6),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(15),
-              borderSide: const BorderSide(
-                color: blue,
-                width: 1.5,
-              ),
-            ),
           ),
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'This field is required';
+              return 'Ce champ est obligatoire';
             }
             if (!password && !value.contains('@')) {
-              return 'Enter a valid email address';
+              return 'Saisissez une adresse email valide';
             }
             if (password && value.length < 6) {
-              return 'Password must contain at least 6 characters';
+              return 'Le mot de passe doit contenir au moins 6 caractères';
             }
             return null;
           },
@@ -156,276 +120,82 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6FC),
-      body: Stack(
-        children: [
-          Container(
-            height: MediaQuery.of(context).size.height * 0.43,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color(0xFF102A56),
-                  Color(0xFF174B91),
-                  Color(0xFF2563EB),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(55),
-                bottomRight: Radius.circular(55),
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: -65,
-            right: -45,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(18),
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: 150,
-            left: -70,
-            child: Container(
-              width: 160,
-              height: 160,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(15),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 25),
-
-                    Container(
-                      width: 76,
-                      height: 76,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(25),
-                        borderRadius: BorderRadius.circular(25),
-                        border: Border.all(
-                          color: Colors.white.withAlpha(65),
-                          width: 1.5,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.hourglass_bottom_rounded,
-                        color: Colors.white,
-                        size: 42,
-                      ),
-                    ),
-
-                    const SizedBox(height: 17),
-
-                    const Text(
-                      'WaitLess AI',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 31,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-
-                    const SizedBox(height: 9),
-
-                    const Text(
-                      'Your time matters. We make it count.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xFFDCEAFF),
-                        fontSize: 14,
-                      ),
-                    ),
-
-                    const SizedBox(height: 42),
-
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(25),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(28),
-                        boxShadow: [
-                          BoxShadow(
-                            color: navy.withAlpha(25),
-                            blurRadius: 30,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Welcome back!',
-                              style: TextStyle(
-                                fontSize: 25,
-                                fontWeight: FontWeight.bold,
-                                color: navy,
-                              ),
-                            ),
-
-                            const SizedBox(height: 8),
-
-                            const Text(
-                              'Sign in to manage your visits and tickets.',
-                              style: TextStyle(
-                                color: Color(0xFF8492A8),
-                                fontSize: 13,
-                              ),
-                            ),
-
-                            const SizedBox(height: 28),
-
-                            buildInput(
-                              label: 'Email address',
-                              hint: 'example@email.com',
-                              icon: Icons.email_outlined,
-                              controller: emailController,
-                            ),
-
-                            const SizedBox(height: 21),
-
-                            buildInput(
-                              label: 'Password',
-                              hint: 'Enter your password',
-                              icon: Icons.lock_outline_rounded,
-                              controller: passwordController,
-                              password: true,
-                            ),
-
-                            const SizedBox(height: 28),
-
-                            SizedBox(
-                              width: double.infinity,
-                              height: 55,
-                              child: ElevatedButton(
-                                onPressed: isLoading ? null : login,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: blue,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      blue.withAlpha(130),
-                                  elevation: 4,
-                                  shadowColor: blue.withAlpha(70),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                child: isLoading
-                                    ? const SizedBox(
-                                        height: 23,
-                                        width: 23,
-                                        child: CircularProgressIndicator(
-                                          color: Colors.white,
-                                          strokeWidth: 2.5,
-                                        ),
-                                      )
-                                    : const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'Sign In',
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          SizedBox(width: 10),
-                                          Icon(
-                                            Icons.arrow_forward_rounded,
-                                            size: 20,
-                                          ),
-                                        ],
-                                      ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                const Text(
-                                  "New to WaitLess? ",
-                                  style: TextStyle(
-                                    color: Color(0xFF8492A8),
-                                    fontSize: 13,
-                                  ),
-                                ),
-                                GestureDetector(
-                                  onTap: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            const SignupScreen(),
-                                      ),
-                                    );
-                                  },
-                                  child: const Text(
-                                    'Create account',
-                                    style: TextStyle(
-                                      color: blue,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 13,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 27),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const RailLogo(subtitle: 'Votre temps compte'),
+                const SizedBox(height: 14),
+                const BuildingBanner(),
+                const SizedBox(height: 22),
+                Text('Bon retour', style: RailText.title(28)),
+                const SizedBox(height: 6),
+                Text(
+                  'Connectez-vous pour suivre vos visites et vos tickets.',
+                  style: RailText.body(14, color: RailColors.secondary),
+                ),
+                const SizedBox(height: 22),
+                RailCard(
+                  radius: 28,
+                  shadow: true,
+                  padding: const EdgeInsets.all(22),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
                       children: [
-                        const Icon(
-                          Icons.verified_user_outlined,
-                          color: Color(0xFF8B9AB0),
-                          size: 16,
+                        buildInput(
+                          label: 'Adresse email',
+                          hint: 'exemple@email.com',
+                          icon: Icons.email_outlined,
+                          controller: emailController,
                         ),
-                        const SizedBox(width: 7),
-                        Text(
-                          'A simpler way to access public services',
-                          style: TextStyle(
-                            color: Colors.blueGrey.shade400,
-                            fontSize: 11,
+                        const SizedBox(height: 16),
+                        buildInput(
+                          label: 'Mot de passe',
+                          hint: 'Saisissez votre mot de passe',
+                          icon: Icons.lock_outline,
+                          controller: passwordController,
+                          password: true,
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : login,
+                            child: isLoading
+                                ? const SizedBox.square(
+                                    dimension: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2.5),
+                                  )
+                                : const Text('Se connecter'),
                           ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 20),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 14),
+                Center(
+                  child: TextButton(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => const SignupScreen(),
+                        ),
+                      );
+                    },
+                    child: const Text('Nouveau ici ? Créer un compte'),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

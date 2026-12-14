@@ -1,6 +1,9 @@
 
 import 'package:material_ui/material_ui.dart';
 import '../services/api_client.dart';
+import '../theme/rail_theme.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/rail_widgets.dart';
 import '../services/auth_service.dart';
 import 'home_screen.dart';
 
@@ -21,9 +24,6 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool hidePassword = true;
   bool isLoading = false;
-
-  static const navy = Color(0xFF102A56);
-  static const blue = Color(0xFF2563EB);
 
   @override
   void dispose() {
@@ -62,8 +62,7 @@ class _SignupScreenState extends State<SignupScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          backgroundColor: Colors.red.shade700,
-          behavior: SnackBarBehavior.floating,
+          backgroundColor: RailColors.error,
         ),
       );
     } finally {
@@ -84,26 +83,15 @@ class _SignupScreenState extends State<SignupScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            color: navy,
-            fontWeight: FontWeight.w600,
-            fontSize: 13,
-          ),
-        ),
+        Text(label, style: RailText.body(13, weight: FontWeight.w600)),
         const SizedBox(height: 8),
         TextFormField(
           controller: controller,
-          keyboardType: keyboardType,
           obscureText: password && hidePassword,
+          keyboardType: keyboardType,
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(
-              color: Color(0xFF9AA8BC),
-              fontSize: 13,
-            ),
-            prefixIcon: Icon(icon, color: blue, size: 20),
+            prefixIcon: Icon(icon, size: 20),
             suffixIcon: password
                 ? IconButton(
                     onPressed: () {
@@ -113,52 +101,29 @@ class _SignupScreenState extends State<SignupScreen> {
                       hidePassword
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: Colors.grey,
+                      color: RailColors.secondary,
                     ),
                   )
                 : null,
-            filled: true,
-            fillColor: const Color(0xFFF5F8FE),
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 15,
-              vertical: 17,
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: Color(0xFFE5ECF6),
-              ),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(
-                color: blue,
-                width: 1.5,
-              ),
-            ),
           ),
           validator: (value) {
             if (value == null || value.trim().isEmpty) {
-              return 'This field is required';
+              return 'Ce champ est obligatoire';
             }
 
             if (controller == emailController &&
                 !RegExp(r'^[^@]+@[^@]+\.[^@]+$').hasMatch(value.trim())) {
-              return 'Enter a valid email address';
+              return 'Saisissez une adresse email valide';
             }
 
             if (controller == phoneController &&
                 value.trim().length < 8) {
-              return 'Enter a valid phone number';
+              return 'Saisissez un numéro de téléphone valide';
             }
 
             if (controller == passwordController &&
                 value.length < 6) {
-              return 'Password must contain at least 6 characters';
+              return 'Le mot de passe doit contenir au moins 6 caractères';
             }
 
             return null;
@@ -171,275 +136,91 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F6FC),
-      body: Stack(
-        children: [
-          Container(
-            height: MediaQuery.of(context).size.height * 0.36,
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  Color(0xFF102A56),
-                  Color(0xFF174B91),
-                  Color(0xFF2563EB),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.only(
-                bottomLeft: Radius.circular(55),
-                bottomRight: Radius.circular(55),
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: -65,
-            right: -45,
-            child: Container(
-              width: 190,
-              height: 190,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(18),
-              ),
-            ),
-          ),
-
-          Positioned(
-            top: 130,
-            left: -75,
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withAlpha(15),
-              ),
-            ),
-          ),
-
-          SafeArea(
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 23),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 12),
-
-                    Container(
-                      width: 68,
-                      height: 68,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withAlpha(25),
-                        borderRadius: BorderRadius.circular(23),
-                        border: Border.all(
-                          color: Colors.white.withAlpha(65),
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_add_alt_1_rounded,
-                        color: Colors.white,
-                        size: 36,
-                      ),
-                    ),
-
-                    const SizedBox(height: 13),
-
-                    const Text(
-                      'Join WaitLess AI',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 28,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-
-                    const SizedBox(height: 7),
-
-                    const Text(
-                      'Your time matters. Start saving it today.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Color(0xFFDCEAFF),
-                        fontSize: 13,
-                      ),
-                    ),
-
-                    const SizedBox(height: 27),
-
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(23),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(27),
-                        boxShadow: [
-                          BoxShadow(
-                            color: navy.withAlpha(25),
-                            blurRadius: 30,
-                            offset: const Offset(0, 12),
-                          ),
-                        ],
-                      ),
-                      child: Form(
-                        key: _formKey,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text(
-                              'Create account',
-                              style: TextStyle(
-                                color: navy,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-
-                            const SizedBox(height: 7),
-
-                            const Text(
-                              'Tell us a little about yourself.',
-                              style: TextStyle(
-                                color: Color(0xFF8492A8),
-                                fontSize: 13,
-                              ),
-                            ),
-
-                            const SizedBox(height: 24),
-
-                            buildInput(
-                              label: 'Full name',
-                              hint: 'Enter your full name',
-                              icon: Icons.person_outline_rounded,
-                              controller: nameController,
-                            ),
-
-                            const SizedBox(height: 17),
-
-                            buildInput(
-                              label: 'Email address',
-                              hint: 'example@email.com',
-                              icon: Icons.email_outlined,
-                              controller: emailController,
-                              keyboardType: TextInputType.emailAddress,
-                            ),
-
-                            const SizedBox(height: 17),
-
-                            buildInput(
-                              label: 'Phone number',
-                              hint: 'Enter your phone number',
-                              icon: Icons.phone_outlined,
-                              controller: phoneController,
-                              keyboardType: TextInputType.phone,
-                            ),
-
-                            const SizedBox(height: 17),
-
-                            buildInput(
-                              label: 'Password',
-                              hint: 'Create a password',
-                              icon: Icons.lock_outline_rounded,
-                              controller: passwordController,
-                              password: true,
-                            ),
-
-                            const SizedBox(height: 25),
-
-                            SizedBox(
-                              width: double.infinity,
-                              height: 54,
-                              child: ElevatedButton(
-                                onPressed: isLoading ? null : signup,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: blue,
-                                  foregroundColor: Colors.white,
-                                  disabledBackgroundColor:
-                                      blue.withAlpha(130),
-                                  elevation: 4,
-                                  shadowColor: blue.withAlpha(70),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(15),
-                                  ),
-                                ),
-                                child: isLoading
-                                    ? const SizedBox(
-                                        width: 23,
-                                        height: 23,
-                                        child: CircularProgressIndicator(
-                                          color: Colors.white,
-                                          strokeWidth: 2.5,
-                                        ),
-                                      )
-                                    : const Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            'Create Account',
-                                            style: TextStyle(
-                                              fontSize: 16,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          SizedBox(width: 10),
-                                          Icon(
-                                            Icons.arrow_forward_rounded,
-                                          ),
-                                        ],
-                                      ),
-                              ),
-                            ),
-
-                            const SizedBox(height: 19),
-
-                            Center(
-                              child: TextButton(
-                                onPressed: () => Navigator.pop(context),
-                                child: const Text(
-                                  'Already have an account? Sign in',
-                                  style: TextStyle(
-                                    color: blue,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const RailLogo(subtitle: 'Votre temps compte'),
+                const SizedBox(height: 14),
+                const BuildingBanner(),
+                const SizedBox(height: 18),
+                Text('Créer un compte', style: RailText.title(28)),
+                const SizedBox(height: 6),
+                Text(
+                  'Présentez-vous en quelques informations.',
+                  style: RailText.body(14, color: RailColors.secondary),
+                ),
+                const SizedBox(height: 22),
+                RailCard(
+                  radius: 28,
+                  shadow: true,
+                  padding: const EdgeInsets.all(22),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
                       children: [
-                        const Icon(
-                          Icons.verified_user_outlined,
-                          color: Color(0xFF8B9AB0),
-                          size: 15,
+                        buildInput(
+                          label: 'Nom complet',
+                          hint: 'Saisissez votre nom complet',
+                          icon: Icons.person_outline,
+                          controller: nameController,
                         ),
-                        const SizedBox(width: 7),
-                        Text(
-                          'A simpler way to access public services',
-                          style: TextStyle(
-                            color: Colors.blueGrey.shade400,
-                            fontSize: 11,
+                        const SizedBox(height: 16),
+                        buildInput(
+                          label: 'Adresse email',
+                          hint: 'exemple@email.com',
+                          icon: Icons.email_outlined,
+                          controller: emailController,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const SizedBox(height: 16),
+                        buildInput(
+                          label: 'Numéro de téléphone',
+                          hint: 'Saisissez votre numéro',
+                          icon: Icons.phone_outlined,
+                          controller: phoneController,
+                          keyboardType: TextInputType.phone,
+                        ),
+                        const SizedBox(height: 16),
+                        buildInput(
+                          label: 'Mot de passe',
+                          hint: 'Choisissez un mot de passe',
+                          icon: Icons.lock_outline,
+                          controller: passwordController,
+                          password: true,
+                        ),
+                        const SizedBox(height: 24),
+                        SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton(
+                            onPressed: isLoading ? null : signup,
+                            child: isLoading
+                                ? const SizedBox.square(
+                                    dimension: 22,
+                                    child: CircularProgressIndicator(
+                                        strokeWidth: 2.5),
+                                  )
+                                : const Text('Créer mon compte'),
                           ),
                         ),
                       ],
                     ),
-
-                    const SizedBox(height: 15),
-                  ],
+                  ),
                 ),
-              ),
+                const SizedBox(height: 14),
+                Center(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Déjà un compte ? Se connecter'),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }

@@ -1,5 +1,8 @@
-
 import 'package:material_ui/material_ui.dart';
+
+import '../theme/rail_theme.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/rail_widgets.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 
@@ -11,9 +14,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final Color blue = const Color(0xFF2563EB);
-  final Color navy = const Color(0xFF172B4D);
-  final Color background = const Color(0xFFF5F8FF);
 
   String fullName = 'Mootaz Wartatani';
   String email = 'mootaz@example.com';
@@ -27,14 +27,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text('Edit profile', style: TextStyle(color: navy)),
+        title: Text('Modifier le profil'),
         content: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               TextField(
                 controller: nameController,
-                decoration: const InputDecoration(labelText: 'Full name'),
+                decoration: const InputDecoration(labelText: 'Nom complet'),
               ),
               TextField(
                 controller: emailController,
@@ -42,7 +42,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               TextField(
                 controller: phoneController,
-                decoration: const InputDecoration(labelText: 'Phone'),
+                decoration: const InputDecoration(labelText: 'Téléphone'),
               ),
             ],
           ),
@@ -50,9 +50,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const Text('Annuler'),
           ),
           ElevatedButton(
+            style: ElevatedButton.styleFrom(minimumSize: const Size(64, 44)),
             onPressed: () {
               setState(() {
                 fullName = nameController.text;
@@ -61,10 +62,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               });
               Navigator.pop(dialogContext);
               ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Profile updated successfully!')),
+                const SnackBar(content: Text('Modifié à l’écran seulement, non enregistré.')),
               );
             },
-            child: const Text('Save'),
+            child: const Text('Enregistrer'),
           ),
         ],
       ),
@@ -75,14 +76,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
     showDialog(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Log out?'),
+        title: const Text('Se déconnecter ?'),
         content: const Text(
-          'Are you sure you want to log out of your account?',
+          'Voulez-vous vraiment quitter votre compte ?',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
+            child: const Text('Annuler'),
           ),
           ElevatedButton(
             onPressed: () async {
@@ -96,10 +97,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+              backgroundColor: RailColors.error,
+              minimumSize: const Size(64, 44),
             ),
-            child: const Text('Log out'),
+            child: const Text('Se déconnecter'),
           ),
         ],
       ),
@@ -109,216 +110,121 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        elevation: 0,
-        automaticallyImplyLeading: false,
-        title: Text(
-          'My Profile',
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
+      appBar: AppBar(title: const Text('Mon profil')),
       body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            children: [
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(25),
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [blue, const Color(0xFF1745A5)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+        child: ListView(
+          padding: const EdgeInsets.all(18),
+          children: [
+            RailCard(
+              radius: 28,
+              shadow: true,
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(RailImages.city,
+                        height: 96, width: double.infinity, fit: BoxFit.cover),
                   ),
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 43,
-                      backgroundColor: Colors.white,
-                      child: Icon(
-                        Icons.person,
-                        size: 48,
-                        color: blue,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Text(
-                      fullName,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      email,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    OutlinedButton.icon(
-                      onPressed: editProfile,
-                      icon: const Icon(Icons.edit, size: 17),
-                      label: const Text('Edit profile'),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              _sectionTitle('Personal information'),
-
-              const SizedBox(height: 12),
-
-              _infoCard(Icons.person_outline, 'Full name', fullName),
-              _infoCard(Icons.email_outlined, 'Email address', email),
-              _infoCard(Icons.phone_outlined, 'Phone number', phone),
-
-              const SizedBox(height: 25),
-
-              _sectionTitle('My activity'),
-
-              const SizedBox(height: 12),
-
-              _menuItem(
-                Icons.confirmation_number_outlined,
-                'My tickets',
-                'View your queue tickets',
-                () => _showMessage('Ticket history will be available later.'),
-              ),
-
-              _menuItem(
-                Icons.calendar_month_outlined,
-                'My appointments',
-                'Manage your appointments',
-                () => _showMessage('Appointment history will be available later.'),
-              ),
-
-              const SizedBox(height: 25),
-
-              _sectionTitle('Settings'),
-
-              const SizedBox(height: 12),
-
-              _menuItem(
-                Icons.notifications_outlined,
-                'Notifications',
-                'Manage notification preferences',
-                () => _showMessage('Notification settings coming soon.'),
-              ),
-
-              _menuItem(
-                Icons.security_outlined,
-                'Privacy and security',
-                'Your account and personal data',
-                () => _showMessage('Security settings coming soon.'),
-              ),
-
-              const SizedBox(height: 25),
-
-              SizedBox(
-                width: double.infinity,
-                height: 53,
-                child: OutlinedButton.icon(
-                  onPressed: showLogoutDialog,
-                  icon: const Icon(Icons.logout, color: Colors.red),
-                  label: const Text(
-                    'Log out',
-                    style: TextStyle(
-                      color: Colors.red,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  const SizedBox(height: 14),
+                  const CircleAvatar(
+                    radius: 36,
+                    backgroundColor: RailColors.ink,
+                    child:
+                        Icon(Icons.person_outline, size: 36, color: Colors.white),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    side: BorderSide(color: Colors.red.shade200),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
+                  const SizedBox(height: 12),
+                  Text(fullName,
+                      textAlign: TextAlign.center, style: RailText.title(21)),
+                  Text(email, style: RailText.secondary),
+                  const SizedBox(height: 8),
+                  const RailBadge('Informations d’exemple'),
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: editProfile,
+                    icon: const Icon(Icons.edit_outlined, size: 17),
+                    label: const Text('Modifier le profil'),
                   ),
-                ),
+                ],
               ),
-
-              const SizedBox(height: 20),
-
-              Text(
-                'WaitLess AI • Version 1.0.0',
-                style: TextStyle(
-                  color: Colors.grey.shade500,
-                  fontSize: 11,
-                ),
-              ),
-            ],
-          ),
+            ),
+            const SizedBox(height: 24),
+            _sectionTitle('Informations personnelles'),
+            _infoCard(Icons.person_outline, 'Nom complet', fullName),
+            _infoCard(Icons.email_outlined, 'Adresse email', email),
+            _infoCard(Icons.phone_outlined, 'Téléphone', phone),
+            const SizedBox(height: 14),
+            _sectionTitle('Mon activité'),
+            _menuItem(
+              Icons.confirmation_number_outlined,
+              'Mes tickets',
+              'Consulter vos tickets',
+              () => _showMessage("L'historique des tickets arrivera plus tard."),
+            ),
+            _menuItem(
+              Icons.calendar_today_outlined,
+              'Mes rendez-vous',
+              'Gérer vos rendez-vous',
+              () => _showMessage(
+                  "L'historique des rendez-vous arrivera plus tard."),
+            ),
+            const SizedBox(height: 14),
+            _sectionTitle('Paramètres'),
+            _menuItem(
+              Icons.notifications_none,
+              'Notifications',
+              'Préférences de notification',
+              () => _showMessage('Les réglages arriveront plus tard.'),
+            ),
+            _menuItem(
+              Icons.lock_outline,
+              'Confidentialité et sécurité',
+              'Votre compte et vos données',
+              () => _showMessage('Les réglages arriveront plus tard.'),
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              onPressed: showLogoutDialog,
+              style: OutlinedButton.styleFrom(
+                  foregroundColor: RailColors.error),
+              icon: const Icon(Icons.logout),
+              label: const Text('Se déconnecter'),
+            ),
+          ],
         ),
       ),
     );
   }
 
   Widget _sectionTitle(String title) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        title,
-        style: TextStyle(
-          color: navy,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-        ),
-      ),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Text(title, style: RailText.title(19)),
     );
   }
 
   Widget _infoCard(IconData icon, String title, String value) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: blue, size: 23),
-          const SizedBox(width: 13),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    color: Colors.black54,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  value,
-                  style: TextStyle(
-                    color: navy,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ],
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: RailCard(
+        radius: 20,
+        padding: const EdgeInsets.all(12),
+        child: Row(
+          children: [
+            IconSquare(icon),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: RailText.secondary),
+                  Text(value,
+                      style: RailText.body(14, weight: FontWeight.w600)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -329,24 +235,29 @@ class _ProfileScreenState extends State<ProfileScreen> {
     String subtitle,
     VoidCallback onTap,
   ) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: ListTile(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: RailCard(
+        radius: 20,
+        padding: const EdgeInsets.all(12),
         onTap: onTap,
-        leading: Icon(icon, color: blue),
-        title: Text(
-          title,
-          style: TextStyle(
-            color: navy,
-            fontWeight: FontWeight.w600,
-          ),
+        child: Row(
+          children: [
+            IconSquare(icon),
+            const SizedBox(width: 13),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: RailText.body(14, weight: FontWeight.w700)),
+                  Text(subtitle, style: RailText.secondary),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right, color: RailColors.secondary),
+          ],
         ),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
       ),
     );
   }

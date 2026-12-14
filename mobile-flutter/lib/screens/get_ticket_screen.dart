@@ -1,5 +1,8 @@
-
 import 'package:material_ui/material_ui.dart';
+
+import '../theme/rail_theme.dart';
+import '../widgets/illustrations.dart';
+import '../widgets/rail_widgets.dart';
 
 class GetTicketScreen extends StatefulWidget {
   final String procedureName;
@@ -14,9 +17,6 @@ class GetTicketScreen extends StatefulWidget {
 }
 
 class _GetTicketScreenState extends State<GetTicketScreen> {
-  static const Color blue = Color(0xFF2563EB);
-  static const Color navy = Color(0xFF172B4D);
-  static const Color background = Color(0xFFF5F8FF);
 
   bool ticketCreated = false;
 
@@ -34,311 +34,100 @@ class _GetTicketScreenState extends State<GetTicketScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: background,
-      appBar: AppBar(
-        backgroundColor: background,
-        foregroundColor: navy,
-        elevation: 0,
-        title: const Text(
-          'Virtual ticket',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'SKIP THE PHYSICAL LINE',
-              style: TextStyle(
-                color: blue,
-                fontSize: 11,
-                letterSpacing: 1.8,
-                fontWeight: FontWeight.bold,
+      appBar: AppBar(title: const Text('Ticket virtuel')),
+      body: ListView(
+        padding: const EdgeInsets.all(18),
+        children: [
+          PageHero(
+            title:
+                ticketCreated ? 'Votre ticket est prêt' : 'Votre temps compte',
+            subtitle: ticketCreated
+                ? 'Suivez votre file depuis chez vous.'
+                : "Prenez votre place avant d'arriver.",
+          ),
+          const SizedBox(height: 22),
+          RailCard(
+            child: Row(
+              children: [
+                const IconSquare(Icons.directions_car_outlined),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('Démarche choisie', style: RailText.secondary),
+                      Text(widget.procedureName, style: RailText.title(17)),
+                      Text('Service des Mines', style: RailText.secondary),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.check_circle, color: RailColors.emerald),
+              ],
+            ),
+          ),
+          const SizedBox(height: 22),
+          if (!ticketCreated) ...[
+            const RailNote(
+              "Pas besoin d'être sur place pour demander un ticket virtuel.",
+              icon: Icons.home_outlined,
+            ),
+            const SizedBox(height: 22),
+            Text('Avant de continuer', style: RailText.title(19)),
+            const SizedBox(height: 12),
+            _infoRow(Icons.confirmation_number_outlined,
+                'Un seul ticket actif par citoyen'),
+            _infoRow(Icons.access_time,
+                'Tickets disponibles aux heures du service'),
+            _infoRow(Icons.notifications_none,
+                'Suivez votre file avant de partir'),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: createTicket,
+              child: const Text('Confirmer mon ticket'),
+            ),
+            const SizedBox(height: 10),
+            Text("Démonstration : aucun ticket n'est réellement réservé.",
+                textAlign: TextAlign.center, style: RailText.secondary),
+          ] else ...[
+            RailCard(
+              radius: 28,
+              shadow: true,
+              padding: const EdgeInsets.all(22),
+              child: Column(
+                children: [
+                  const RailBadge('Exemple'),
+                  const SizedBox(height: 10),
+                  Text('Votre numéro', style: RailText.secondary),
+                  Text(ticketNumber, style: RailText.title(56)),
+                  const SizedBox(height: 14),
+                  Rail(peopleAhead: peopleAhead, label: 'vous'),
+                ],
               ),
             ),
-            const SizedBox(height: 8),
-            Text(
-              ticketCreated ? 'Your ticket is ready!' : 'Your time matters.',
-              style: const TextStyle(
-                color: navy,
-                fontSize: 28,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              ticketCreated
-                  ? 'You can now follow your queue from home.'
-                  : 'Get your place in the queue before arriving at the Service des Mines.',
-              style: const TextStyle(
-                color: Colors.black54,
-                height: 1.5,
-              ),
-            ),
-            const SizedBox(height: 28),
-
-            // Selected procedure
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: const Color(0xFFE5ECF8)),
-              ),
+            const SizedBox(height: 14),
+            RailCard(
               child: Row(
                 children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEAF0FF),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.directions_car_outlined,
-                      color: blue,
-                      size: 28,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'SELECTED PROCEDURE',
-                          style: TextStyle(
-                            color: Colors.black45,
-                            fontSize: 10,
-                            letterSpacing: 1,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          widget.procedureName,
-                          style: const TextStyle(
-                            color: navy,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 17,
-                          ),
-                        ),
-                        const Text(
-                          'Service des Mines',
-                          style: TextStyle(
-                            color: Colors.black54,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(Icons.check_circle, color: blue),
+                      child: RailStat('Personnes devant', '$peopleAhead')),
+                  Expanded(
+                      child: RailStat(
+                          'Attente estimée', '$waitingMinutes min')),
                 ],
               ),
             ),
-
-            const SizedBox(height: 22),
-
-            if (!ticketCreated) ...[
-              Container(
-                padding: const EdgeInsets.all(18),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0FF),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.home_outlined, color: blue, size: 27),
-                    SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Request from home',
-                            style: TextStyle(
-                              color: navy,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'You do not need to be physically present to request a virtual ticket.',
-                            style: TextStyle(
-                              color: navy,
-                              fontSize: 12,
-                              height: 1.5,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 22),
-              const Text(
-                'Before you continue',
-                style: TextStyle(
-                  color: navy,
-                  fontWeight: FontWeight.bold,
-                  fontSize: 19,
-                ),
-              ),
-              const SizedBox(height: 12),
-              _infoRow(
-                Icons.confirmation_number_outlined,
-                'One active ticket per citizen',
-              ),
-              _infoRow(
-                Icons.access_time,
-                'Tickets are available during service hours',
-              ),
-              _infoRow(
-                Icons.notifications_active_outlined,
-                'Follow your queue before leaving home',
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                height: 54,
-                child: ElevatedButton(
-                  onPressed: createTicket,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: blue,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                  child: const Text(
-                    'CONFIRM MY TICKET',
-                    style: TextStyle(fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-              const Center(
-                child: Text(
-                  'Demo only: no real ticket will be reserved yet.',
-                  style: TextStyle(
-                    color: Colors.black45,
-                    fontSize: 11,
-                  ),
-                ),
-              ),
-            ] else ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: navy,
-                  borderRadius: BorderRadius.circular(22),
-                ),
-                child: Column(
-                  children: [
-                    const Icon(
-                      Icons.confirmation_number_outlined,
-                      color: Colors.white70,
-                      size: 35,
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'YOUR TICKET NUMBER',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 11,
-                        letterSpacing: 1.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      ticketNumber,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 42,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    const Text(
-                      'Demo ticket preview',
-                      style: TextStyle(color: Colors.white70),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Your queue status',
-                style: TextStyle(
-                  color: navy,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 14),
-              Row(
-                children: [
-                  Expanded(
-                    child: _statCard(
-                      'People ahead',
-                      '$peopleAhead',
-                      Icons.people_outline,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _statCard(
-                      'Estimated wait',
-                      '$waitingMinutes min',
-                      Icons.access_time,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(17),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEAF0FF),
-                  borderRadius: BorderRadius.circular(17),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: blue),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'These are sample values. Live queue tracking and notifications will be connected to the backend.',
-                        style: TextStyle(
-                          color: navy,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('BACK TO PROCEDURE'),
-                ),
-              ),
-            ],
+            const SizedBox(height: 14),
+            const RailNote(
+              "Valeurs d'exemple. Le suivi en direct et les notifications "
+              'seront connectés au serveur.',
+            ),
+            const SizedBox(height: 20),
+            OutlinedButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Retour à la démarche'),
+            ),
           ],
-        ),
+        ],
       ),
     );
   }
@@ -348,51 +137,9 @@ class _GetTicketScreenState extends State<GetTicketScreen> {
       padding: const EdgeInsets.only(bottom: 13),
       child: Row(
         children: [
-          Icon(icon, color: blue, size: 21),
+          Icon(icon, color: RailColors.greenDark, size: 21),
           const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              text,
-              style: const TextStyle(
-                color: navy,
-                fontSize: 13,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _statCard(String title, String value, IconData icon) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE5ECF8)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, color: blue, size: 24),
-          const SizedBox(height: 12),
-          Text(
-            value,
-            style: const TextStyle(
-              color: navy,
-              fontSize: 21,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            title,
-            style: const TextStyle(
-              color: Colors.black54,
-              fontSize: 11,
-            ),
-          ),
+          Expanded(child: Text(text, style: RailText.body(14))),
         ],
       ),
     );
